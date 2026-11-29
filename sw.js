@@ -1,4 +1,4 @@
-const CACHE_NAME = 'codeflow-studio-v1';
+const CACHE_NAME = 'codeflow-studio-v2';
 const ASSETS = [
   './',
   './index.html',
