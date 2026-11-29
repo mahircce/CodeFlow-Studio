@@ -4,9 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CodeFlow Studio — CFG, Flowchart &amp; Cyclomatic Complexity Analyzer</title>
+
+  <!-- Primary SEO & Author Metadata -->
+  <meta name="description" content="Analyze C, C++, Python, Java &amp; JavaScript code to automatically generate Control Flow Graphs (CFG), Flowcharts, Cyclomatic Complexity, and Test Cases." />
+  <meta name="author" content="T H Mahir" />
+  <meta name="theme-color" content="#4f46e5" />
+
+  <!-- Instant Browser Tab Favicon (Inline SVG Data-URI) + Apple Touch Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M28.2 21.5L21 41.5M35.8 21.5L43 41.5M25.5 46h13' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='16' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='46' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='45' cy='46' r='6.5' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M28.2 21.5L21 41.5M35.8 21.5L43 41.5M25.5 46h13' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='16' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='46' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='45' cy='46' r='6.5' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+
+  <!-- Open Graph Social Share Banner Metadata (Facebook, Messenger, WhatsApp, LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CodeFlow Studio" />
+  <meta property="og:title" content="CodeFlow Studio — CFG, Flowchart &amp; Cyclomatic Complexity Analyzer" />
+  <meta property="og:description" content="Paste or upload C, C++, Python, Java, or JS code to generate interactive Control Flow Graphs, Flowcharts, McCabe Cyclomatic Complexity, and automated Test Cases." />
+  <meta property="og:url" content="https://mahircce.github.io/" />
+  <meta property="og:image" content="https://mahircce.github.io/og-banner.png" />
+  <meta property="og:image:secure_url" content="https://mahircce.github.io/og-banner.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="CodeFlow Studio — CFG, Flowchart, Cyclomatic Complexity &amp; Test Case Analyzer by T H Mahir" />
+
+  <!-- Twitter / X Social Share Card Metadata -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CodeFlow Studio — CFG, Flowchart &amp; Cyclomatic Complexity Analyzer" />
+  <meta name="twitter:description" content="Instant Control Flow Graph, Flowchart, Cyclomatic Complexity &amp; Test Case generator for C, C++, Python, Java &amp; JS." />
+  <meta name="twitter:image" content="https://mahircce.github.io/og-banner.png" />
+
   <style>
     /* =========================================================================
-       1. DESIGN TOKENS & THEME VARIABLES /thmahir
+       1. DESIGN TOKENS & THEME VARIABLES (100% Pure Embedded CSS3, Zero CDNs)
        ========================================================================= */
     :root {
       --bg-app: #f4f6fb;
@@ -149,7 +179,6 @@
       cursor: pointer;
     }
 
-    /* Visible, smooth scrollbars across Chrome/Edge/Safari & Firefox */
     * {
       scrollbar-width: thin;
       scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -176,7 +205,7 @@
     }
 
     /* =========================================================================
-       3. DESKTOP APP SHELL & SPLIT-PANE SCROLL ARCHITECTURE (>= 1024px)
+       3. DESKTOP APP SHELL & SPLIT-PANE SCROLL ARCHITECTURE (> 980px)
        ========================================================================= */
     #app-shell {
       height: 100vh;
@@ -197,7 +226,7 @@
       max-width: 1680px;
       width: 100%;
       margin: 0 auto;
-      padding: 10px 20px;
+      padding: 9px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -205,11 +234,32 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
+    /* Clickable Brand Anchor to Refresh Website */
+    .brand-refresh-link {
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       min-width: 0;
+      padding: 4px 10px 4px 4px;
+      margin: -4px 0 -4px -4px;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.14s ease;
+    }
+
+    .brand-refresh-link:hover {
+      background: var(--bg-subtle);
+    }
+
+    .brand-refresh-link:active {
+      transform: scale(0.985);
+    }
+
+    .brand-refresh-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .brand-icon {
@@ -223,6 +273,12 @@
       justify-content: center;
       flex-shrink: 0;
       box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .brand-refresh-link:hover .brand-icon {
+      transform: rotate(-6deg) scale(1.04);
+      box-shadow: 0 5px 14px rgba(79, 70, 229, 0.36);
     }
 
     .brand-text {
@@ -243,6 +299,11 @@
       letter-spacing: -0.02em;
       color: var(--text-primary);
       white-space: nowrap;
+      transition: color 0.16s ease;
+    }
+
+    .brand-refresh-link:hover .brand-title {
+      color: var(--accent);
     }
 
     .pill-badge {
@@ -261,7 +322,7 @@
 
     .brand-subtitle {
       margin: 1px 0 0;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
@@ -275,7 +336,7 @@
       flex-wrap: wrap;
     }
 
-    /* Main Split Workspace: Strict Flex/Grid height propagation */
+    /* Main Split Workspace */
     .workspace {
       flex: 1;
       min-height: 0;
@@ -283,10 +344,10 @@
       max-width: 1680px;
       width: 100%;
       margin: 0 auto;
-      padding: 16px 20px;
+      padding: 12px 20px;
       display: grid;
-      grid-template-columns: minmax(360px, 42%) 1fr;
-      gap: 16px;
+      grid-template-columns: minmax(350px, 42%) 1fr;
+      gap: 14px;
     }
 
     .pane {
@@ -302,7 +363,102 @@
     }
 
     /* =========================================================================
-       4. BUTTONS & FORM CONTROLS
+       4. COMPACT MODERN FOOTER (CREDITS & EDUCATIONAL DISCLAIMER ONLY)
+       ========================================================================= */
+    .app-footer {
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: 8px 20px;
+    }
+
+    .footer-inner {
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .footer-credits-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .footer-credits-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .footer-author-link {
+      font-weight: 700;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--accent-border);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .footer-author-link:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .footer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .footer-pill:hover {
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .gemini-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+
+    .footer-disclaimer {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    /* =========================================================================
+       5. BUTTONS & FORM CONTROLS
        ========================================================================= */
     .btn {
       display: inline-flex;
@@ -412,11 +568,11 @@
     }
 
     /* =========================================================================
-       5. LEFT PANE: EDITOR, PRESETS, DROP-ZONE & ERROR BANNER
+       6. LEFT PANE: EDITOR, PRESETS, DROP-ZONE & ERROR BANNER
        ========================================================================= */
     .pane-bar {
       flex-shrink: 0;
-      padding: 10px 14px;
+      padding: 9px 14px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border-color);
       display: flex;
@@ -454,7 +610,7 @@
 
     .presets-strip {
       flex-shrink: 0;
-      padding: 8px 14px;
+      padding: 7px 14px;
       border-bottom: 1px solid var(--border-color);
       background: var(--bg-surface);
       display: flex;
@@ -496,7 +652,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       background: var(--danger-soft);
       border-bottom: 1px solid var(--danger-border);
       color: var(--danger-text);
@@ -596,7 +752,7 @@
 
     .editor-footer {
       flex-shrink: 0;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-top: 1px solid var(--border-color);
       background: var(--bg-subtle);
       display: flex;
@@ -624,11 +780,11 @@
     }
 
     /* =========================================================================
-       6. RIGHT PANE: TABS BAR, TAB BODY & ZERO-CLIPPING SCROLL ARCHITECTURE
+       7. RIGHT PANE: TABS BAR, TAB BODY & ZERO-CLIPPING SCROLL ARCHITECTURE
        ========================================================================= */
     .tabs-bar {
       flex-shrink: 0;
-      padding: 8px 14px 0;
+      padding: 7px 14px 0;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border-color);
       display: flex;
@@ -648,7 +804,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 9px 13px;
+      padding: 8px 13px;
       border: none;
       border-bottom: 2.5px solid transparent;
       border-radius: 10px 10px 0 0;
@@ -703,7 +859,6 @@
       flex-shrink: 0;
     }
 
-    /* Wrapper holding all 4 tabs inside the right pane */
     .tab-body {
       flex: 1;
       min-height: 0;
@@ -711,7 +866,6 @@
       overflow: hidden;
     }
 
-    /* Diagram Tabs (CFG & Flowchart): flex column filling 100% height */
     .diagram-tab {
       display: none;
       height: 100%;
@@ -724,8 +878,7 @@
       flex-direction: column;
     }
 
-    /* CRITICAL FIX: Scrollable Tabs (#tab-complexity & #tab-tests)
-       STRICTLY display: block (NOT flex column!) with native vertical scroll */
+    /* STRICT BLOCK SCROLLING FOR COMPLEXITY & TEST CASES (ZERO VERTICAL CLIPPING) */
     .scrollable-tab {
       display: none;
       height: 100%;
@@ -742,7 +895,7 @@
     }
 
     /* =========================================================================
-       7. DIAGRAM TOOLBAR, HIGHLIGHT BANNER & INTERACTIVE SVG VIEWPORT
+       8. DIAGRAM TOOLBAR, HIGHLIGHT BANNER & INTERACTIVE SVG VIEWPORT
        ========================================================================= */
     .diagram-toolbar {
       flex-shrink: 0;
@@ -814,17 +967,16 @@
       min-width: 48px;
     }
 
-    /* Path Highlight Active Banner inside CFG/Flowchart tabs */
     .highlight-banner {
       flex-shrink: 0;
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 14px;
-      background: var(--accent-soft);
-      border-bottom: 1px solid var(--accent-border);
-      color: var(--accent-text);
+      padding: 7px 14px;
+      background: var(--warning-soft);
+      border-bottom: 1px solid var(--warning-border);
+      color: var(--warning-text);
       font-size: 12px;
       font-weight: 600;
       flex-wrap: wrap;
@@ -928,7 +1080,7 @@
     }
 
     /* =========================================================================
-       8. COMPLEXITY & TEST CASE CARDS (STRICT BLOCK FLOW, ZERO CLIPPING)
+       9. COMPLEXITY & TEST CASE CARDS (STRICT BLOCK FLOW, ZERO CLIPPING)
        ========================================================================= */
     .flow-section {
       display: block;
@@ -1027,7 +1179,6 @@
       margin-top: 4px;
     }
 
-    /* 3x2 Stat Card Grid inside a block wrapper */
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1076,7 +1227,6 @@
       color: var(--success-text);
     }
 
-    /* Generic Card Box: STRICTLY display: block; height: auto; overflow: visible */
     .card-box {
       display: block;
       height: auto;
@@ -1150,7 +1300,6 @@
       border-color: var(--success-border);
     }
 
-    /* Responsive horizontal table wrapper (NEVER clips vertically) */
     .table-responsive {
       display: block;
       width: 100%;
@@ -1241,7 +1390,6 @@
       word-break: break-word;
     }
 
-    /* Test Cases Toolbar & Cards (inside #tab-tests block flow) */
     .tc-toolbar-card {
       display: flex;
       align-items: center;
@@ -1279,8 +1427,8 @@
     }
 
     .tc-card.highlighted {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft);
+      border-color: var(--warning);
+      box-shadow: 0 0 0 2px var(--warning-soft);
       background: var(--bg-surface);
     }
 
@@ -1385,7 +1533,7 @@
     .tc-box-val.trace-val { color: var(--success-text); }
 
     /* =========================================================================
-       9. FLOATING TOOLTIP & TOAST NOTIFICATIONS
+       10. FLOATING TOOLTIP & TOAST NOTIFICATIONS
        ========================================================================= */
     #node-tooltip {
       position: fixed;
@@ -1471,9 +1619,9 @@
     .toast-info { background: #1e293b; color: #ffffff; border-color: #334155; }
 
     /* =========================================================================
-       10. RESPONSIVE BREAKPOINTS (< 1024px: NATURAL FULL-PAGE SCROLLING)
+       11. RESPONSIVE BREAKPOINTS (<= 980px: NATURAL FULL-PAGE SCROLLING)
        ========================================================================= */
-    @media (max-width: 1023px) {
+    @media (max-width: 980px) {
       html, body {
         height: auto;
       }
@@ -1494,13 +1642,13 @@
 
       .pane {
         height: auto;
-        min-height: 460px;
+        min-height: 440px;
         overflow: visible;
       }
 
       .editor-wrap {
-        min-height: 300px;
-        height: 340px;
+        min-height: 290px;
+        height: 330px;
       }
 
       .tab-body {
@@ -1513,7 +1661,7 @@
       }
 
       .diagram-viewport {
-        height: 460px;
+        height: 450px;
         flex: none;
       }
 
@@ -1522,11 +1670,15 @@
         overflow-y: visible;
         padding: 16px 14px 28px 14px;
       }
+
+      .app-footer {
+        padding: 12px 14px;
+      }
     }
 
     @media (max-width: 640px) {
       .header-inner {
-        padding: 10px 12px;
+        padding: 9px 12px;
       }
       .pill-badge, .canvas-hint {
         display: none;
@@ -1540,7 +1692,7 @@
     }
 
     /* =========================================================================
-       11. PRINT / SAVE AS PDF REPORT STYLESHEET
+       12. PRINT / SAVE AS PDF REPORT STYLESHEET
        ========================================================================= */
     #print-report {
       display: none;
@@ -1593,7 +1745,8 @@
     <!-- Top Header -->
     <header class="app-header">
       <div class="header-inner">
-        <div class="brand">
+        <!-- Clickable Brand Title to Refresh Website -->
+        <a id="brand-refresh" href="./" class="brand-refresh-link" role="button" title="Click to refresh" aria-label="CodeFlow Studio — Click to refresh">
           <div class="brand-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="5" r="2.5"></circle>
@@ -1609,7 +1762,7 @@
             </div>
             <p class="brand-subtitle" data-i18n="subtitle">CFG, Flowchart, Cyclomatic Complexity &amp; Automated Test Case Analyzer</p>
           </div>
-        </div>
+        </a>
 
         <div class="header-actions">
           <button id="btn-export-pdf" type="button" class="btn">
@@ -1734,7 +1887,6 @@
 
       <!-- RIGHT PANE: Visualizers & Scrollable Analysis Dashboards -->
       <section class="pane" aria-label="Analysis Results">
-        <!-- Fixed Tabs Bar -->
         <div class="tabs-bar">
           <div class="tabs-group" role="tablist">
             <button type="button" role="tab" class="tab-btn active" data-tab="cfg">
@@ -1780,7 +1932,6 @@
           <div id="live-status-pill" class="status-pill" title="Latest Analysis Summary">N=7 • E=8 • V(G)=3</div>
         </div>
 
-        <!-- Tab Body Wrapper (flex: 1; min-height: 0; overflow: hidden) -->
         <div class="tab-body">
           <!-- TAB 1: Control Flow Graph (CFG) -->
           <div id="tab-cfg" class="diagram-tab active">
@@ -1866,14 +2017,59 @@
             </div>
           </div>
 
-          <!-- TAB 3: Cyclomatic Complexity Dashboard (display: block; height: 100%; overflow-y: auto) -->
+          <!-- TAB 3: Cyclomatic Complexity Dashboard -->
           <div id="tab-complexity" class="scrollable-tab"></div>
 
-          <!-- TAB 4: Automated Test Cases (display: block; height: 100%; overflow-y: auto) -->
+          <!-- TAB 4: Automated Test Cases -->
           <div id="tab-tests" class="scrollable-tab"></div>
         </div>
       </section>
     </main>
+
+    <!-- Clean, Compact Footer (Credits & Educational Disclaimer Only) -->
+    <footer class="app-footer" aria-label="Credits and Disclaimer">
+      <div class="footer-inner">
+        <div class="footer-credits-row">
+          <div class="footer-credits-left">
+            <span>
+              <span data-i18n="developedBy">Developed by</span>
+              <a href="https://bio.link/thmahir" target="_blank" rel="noopener noreferrer" class="footer-author-link">T H Mahir</a>
+            </span>
+
+            <a href="https://github.com/mahircce" target="_blank" rel="noopener noreferrer" class="footer-pill" title="GitHub Profile">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"></path>
+              </svg>
+              <span>GitHub</span>
+            </a>
+
+            <a href="https://bio.link/thmahir" target="_blank" rel="noopener noreferrer" class="footer-pill" title="Bio Link">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+              <span>bio.link/thmahir</span>
+            </a>
+          </div>
+
+          <span class="gemini-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10z"></path>
+            </svg>
+            <span data-i18n="coBuiltGemini">Co-built with Gemini AI</span>
+          </span>
+        </div>
+
+        <p class="footer-disclaimer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <span data-i18n="disclaimer">Educational Purpose Only: This tool is built for academic learning and visualizing software testing concepts (CFG, Flowchart, Cyclomatic Complexity). Results may differ slightly for complex language constructs—please verify manually for exams or production use.</span>
+        </p>
+      </div>
+    </footer>
   </div>
 
   <!-- Floating Node Hover Tooltip -->
@@ -1905,6 +2101,7 @@
         en: {
           offlineBadge: '100% Offline & Client-Side',
           subtitle: 'CFG, Flowchart, Cyclomatic Complexity & Automated Test Case Analyzer',
+          refreshTooltip: 'Click to refresh',
           exportPdf: 'Full Report (PDF)',
           sourceCode: 'SOURCE CODE',
           langAuto: 'Auto Detect',
@@ -1971,11 +2168,15 @@
           typeReturn: 'Return / Exit',
           typeEnd: 'End Node',
           typeSwitch: 'Switch Decision',
-          reportTitle: 'CodeFlow Studio — Complete Analysis Report'
+          reportTitle: 'CodeFlow Studio — Complete Analysis Report',
+          developedBy: 'Developed by',
+          coBuiltGemini: 'Co-built with Gemini AI',
+          disclaimer: 'Educational Purpose Only: This tool is built for academic learning and visualizing software testing concepts (CFG, Flowchart, Cyclomatic Complexity). Results may differ slightly for complex language constructs—please verify manually for exams or production use.'
         },
         bn: {
           offlineBadge: '১০০% অফলাইন ও ক্লায়েন্ট-সাইড',
           subtitle: 'CFG, ফ্লো চার্ট, Cyclomatic Complexity ও অটোমেটেড টেস্ট কেস অ্যানালাইজার',
+          refreshTooltip: 'রিলোড করতে ক্লিক করুন',
           exportPdf: 'পূর্ণ রিপোর্ট (PDF)',
           sourceCode: 'সোর্স কোড',
           langAuto: 'অটো ডিটেক্ট',
@@ -2042,7 +2243,10 @@
           typeReturn: 'Return / Exit',
           typeEnd: 'End নোড',
           typeSwitch: 'Switch শর্ত',
-          reportTitle: 'CodeFlow Studio — পূর্ণাঙ্গ বিশ্লেষণ রিপোর্ট'
+          reportTitle: 'CodeFlow Studio — পূর্ণাঙ্গ বিশ্লেষণ রিপোর্ট',
+          developedBy: 'তৈরি করেছেন',
+          coBuiltGemini: 'Co-built with Gemini AI',
+          disclaimer: 'শুধুমাত্র শিক্ষামূলক উদ্দেশ্যে: এটি সফটওয়্যার ইঞ্জিনিয়ারিং শেখা ও অনুশীলনের (CFG, ফ্লো চার্ট, Cyclomatic Complexity) জন্য তৈরি। জটিল কোডের ক্ষেত্রে ফলাফল ভিন্ন হতে পারে—পরীক্ষা বা প্রোডাকশনের আগে ম্যানুয়ালি যাচাই করে নিন।'
         }
       };
 
@@ -3701,7 +3905,7 @@ public class RangeChecker {
       }
 
       /* -----------------------------------------------------------------------
-       * 10. PURE SVG RENDERER (WITH OPTIONAL TEST CASE PATH HIGHLIGHTING)
+       * 10. PURE SVG RENDERER (WITH AMBER/EMERALD GLOWING PATH HIGHLIGHT)
        * ----------------------------------------------------------------------- */
       function truncateText(text, maxLen) {
         const clean = String(text || '').replace(/\s+/g, ' ').trim();
@@ -3776,7 +3980,12 @@ public class RangeChecker {
         const ioStroke = '#0ea5e9';
         const seBg = isDark ? '#064e3b' : '#ecfdf5';
         const seStroke = '#10b981';
-        const hlStroke = '#4f46e5';
+
+        /* Glowing Amber/Emerald highlight palette */
+        const hlEdgeColor = '#f59e0b';
+        const hlNodeStroke = '#10b981';
+        const hlNodeBg = isDark ? '#064e3b' : '#ecfdf5';
+        const hlHaloColor = '#f59e0b';
 
         const prefix = mode + '-' + (standalone ? 'exp' : 'live');
         const arrowPalette = {
@@ -3785,10 +3994,13 @@ public class RangeChecker {
           f: '#f43f5e',
           l: '#f59e0b',
           c: '#6366f1',
-          hl: hlStroke
+          hl: hlEdgeColor
         };
 
         let defs = '<defs>';
+        defs += '<filter id="' + prefix + '-hl-glow" x="-30%" y="-30%" width="160%" height="160%">' +
+          '<feDropShadow dx="0" dy="0" stdDeviation="3.2" flood-color="#f59e0b" flood-opacity="0.65" />' +
+          '</filter>';
         Object.keys(arrowPalette).forEach(function (k) {
           defs += '<marker id="' + prefix + '-a-' + k + '" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">' +
             '<path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="' + arrowPalette[k] + '" /></marker>';
@@ -3824,7 +4036,7 @@ public class RangeChecker {
           else if (e.label && e.label.indexOf('case') === 0) mk = 'c';
 
           if (isEdgeHighlighted) {
-            col = hlStroke;
+            col = hlEdgeColor;
             mk = 'hl';
           }
 
@@ -3904,14 +4116,15 @@ public class RangeChecker {
             }
           }
 
-          edgesSvg += '<path d="' + pathD + '" fill="none" stroke="' + col + '" stroke-width="' + (isEdgeHighlighted ? '3.4' : (e.isBackEdge ? '2' : '1.9')) + '" opacity="' + edgeOpacity + '"' +
+          edgesSvg += '<path d="' + pathD + '" fill="none" stroke="' + col + '" stroke-width="' + (isEdgeHighlighted ? '3.5' : (e.isBackEdge ? '2' : '1.9')) + '" opacity="' + edgeOpacity + '"' +
+            (isEdgeHighlighted ? ' filter="url(#' + prefix + '-hl-glow)"' : '') +
             (e.isBackEdge ? ' stroke-dasharray="6 4"' : '') +
             ' marker-end="url(#' + prefix + '-a-' + mk + ')" />';
 
           if (e.label) {
             const lbl = truncateText(e.label, 14);
             const pillW = Math.max(38, lbl.length * 6.8 + 14);
-            const pillBg = isEdgeHighlighted ? (isDark ? '#312e81' : '#eef2ff')
+            const pillBg = isEdgeHighlighted ? (isDark ? '#451a03' : '#fffbeb')
               : e.label === 'True' ? (isDark ? '#064e3b' : '#ecfdf5')
               : e.label === 'False' ? (isDark ? '#4c0519' : '#fff1f2')
               : e.isBackEdge ? (isDark ? '#451a03' : '#fffbeb')
@@ -3929,17 +4142,18 @@ public class RangeChecker {
           const n = layout.nodes[idx];
           const isNodeHl = hl ? Boolean(hl.nodeSet[n.id]) : false;
           const nodeOpacity = hl ? (isNodeHl ? '1' : '0.26') : '1';
+          const hlFilter = isNodeHl ? ' filter="url(#' + prefix + '-hl-glow)"' : '';
           const attrs = standalone ? '' :
-            ' class="svg-node" opacity="' + nodeOpacity + '" data-node-id="' + n.id + '" data-node-line="' + n.line + '" data-node-type="' + n.type + '" data-node-code="' + escHtml(n.code) + '"';
+            ' class="svg-node" opacity="' + nodeOpacity + '"' + hlFilter + ' data-node-id="' + n.id + '" data-node-line="' + n.line + '" data-node-type="' + n.type + '" data-node-code="' + escHtml(n.code) + '"';
 
           if (!isFlow) {
             let fill = nodeBg, stroke = normStroke;
             if (n.type === 'predicate' || n.type === 'switch') { fill = predBg; stroke = predStroke; }
             else if (n.type === 'loop') { fill = loopBg; stroke = loopStroke; }
             else if (n.type === 'end') { fill = seBg; stroke = seStroke; }
-            if (isNodeHl) { stroke = hlStroke; fill = isDark ? '#312e81' : '#eef2ff'; }
+            if (isNodeHl) { stroke = hlNodeStroke; fill = hlNodeBg; }
 
-            const halo = isNodeHl ? '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + (n.r + 5) + '" fill="none" stroke="' + hlStroke + '" stroke-width="2" opacity="0.45" />' : '';
+            const halo = isNodeHl ? '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + (n.r + 5) + '" fill="none" stroke="' + hlHaloColor + '" stroke-width="2.4" opacity="0.8" />' : '';
             const numLabel = n.type === 'end' ? 'End' : String(n.id);
             nodesSvg += '<g' + attrs + '>' + halo +
               '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + n.r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (isNodeHl ? '3.2' : '2.2') + '" />' +
@@ -3960,16 +4174,16 @@ public class RangeChecker {
             let shapeSvg = '';
             const sw = isNodeHl ? '3.2' : '2.2';
             if (n.type === 'start' || n.type === 'end') {
-              shapeSvg = '<rect x="' + (n.x - hw) + '" y="' + (n.y - hh) + '" width="' + n.w + '" height="' + n.h + '" rx="' + hh + '" ry="' + hh + '" fill="' + seBg + '" stroke="' + (isNodeHl ? hlStroke : seStroke) + '" stroke-width="' + sw + '" />';
+              shapeSvg = '<rect x="' + (n.x - hw) + '" y="' + (n.y - hh) + '" width="' + n.w + '" height="' + n.h + '" rx="' + hh + '" ry="' + hh + '" fill="' + (isNodeHl ? hlNodeBg : seBg) + '" stroke="' + (isNodeHl ? hlNodeStroke : seStroke) + '" stroke-width="' + sw + '" />';
             } else if (n.type === 'predicate' || n.type === 'loop' || n.type === 'switch') {
               const pts = n.x + ',' + (n.y - hh) + ' ' + (n.x + hw) + ',' + n.y + ' ' + n.x + ',' + (n.y + hh) + ' ' + (n.x - hw) + ',' + n.y;
-              shapeSvg = '<polygon points="' + pts + '" fill="' + loopBg + '" stroke="' + (isNodeHl ? hlStroke : loopStroke) + '" stroke-width="' + sw + '" stroke-linejoin="round" />';
+              shapeSvg = '<polygon points="' + pts + '" fill="' + (isNodeHl ? hlNodeBg : loopBg) + '" stroke="' + (isNodeHl ? hlEdgeColor : loopStroke) + '" stroke-width="' + sw + '" stroke-linejoin="round" />';
             } else if (n.type === 'io') {
               const sk = 16;
               const pts = (n.x - hw + sk) + ',' + (n.y - hh) + ' ' + (n.x + hw) + ',' + (n.y - hh) + ' ' + (n.x + hw - sk) + ',' + (n.y + hh) + ' ' + (n.x - hw) + ',' + (n.y + hh);
-              shapeSvg = '<polygon points="' + pts + '" fill="' + ioBg + '" stroke="' + (isNodeHl ? hlStroke : ioStroke) + '" stroke-width="' + sw + '" stroke-linejoin="round" />';
+              shapeSvg = '<polygon points="' + pts + '" fill="' + (isNodeHl ? hlNodeBg : ioBg) + '" stroke="' + (isNodeHl ? hlNodeStroke : ioStroke) + '" stroke-width="' + sw + '" stroke-linejoin="round" />';
             } else {
-              shapeSvg = '<rect x="' + (n.x - hw) + '" y="' + (n.y - hh) + '" width="' + n.w + '" height="' + n.h + '" rx="8" fill="' + nodeBg + '" stroke="' + (isNodeHl ? hlStroke : predStroke) + '" stroke-width="' + sw + '" />';
+              shapeSvg = '<rect x="' + (n.x - hw) + '" y="' + (n.y - hh) + '" width="' + n.w + '" height="' + n.h + '" rx="8" fill="' + (isNodeHl ? hlNodeBg : nodeBg) + '" stroke="' + (isNodeHl ? hlNodeStroke : predStroke) + '" stroke-width="' + sw + '" />';
             }
 
             nodesSvg += '<g' + attrs + '>' + shapeSvg + txtSvg + '</g>';
@@ -4018,7 +4232,6 @@ public class RangeChecker {
       function fitDiagram(mode) {
         const layout = mode === 'cfg' ? state.cfgLayout : state.flowLayout;
         if (!layout) return;
-        // Center with a clean 92% breathing margin inside the SVG viewBox
         const fitScale = 0.92;
         state.viewState[mode] = {
           scale: fitScale,
@@ -4272,6 +4485,10 @@ public class RangeChecker {
         const tcs = analysis.testCases;
         const container = document.getElementById('tab-tests');
 
+        const clearHlBtn = state.highlightedTcIdx !== null
+          ? '<button id="btn-tests-clear-hl" type="button" class="btn btn-sm btn-soft-warning">' + escHtml(t('clearHighlight')) + '</button>'
+          : '';
+
         const cardsHtml = tcs.map(function (tc, idx) {
           const isHl = state.highlightedTcIdx === idx;
           const decHtml = tc.decisions.length
@@ -4289,7 +4506,7 @@ public class RangeChecker {
               '</div>' +
               '<div style="display:flex; align-items:center; gap:8px;">' +
                 '<span style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">' + tc.nodeIds.length + ' nodes</span>' +
-                '<button type="button" class="btn btn-sm ' + (isHl ? 'btn-primary' : 'btn-soft-accent') + '" data-hl-btn="' + idx + '">' +
+                '<button type="button" class="btn btn-sm ' + (isHl ? 'btn-soft-warning' : 'btn-soft-accent') + '" data-hl-btn="' + idx + '">' +
                   '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="2.2"></circle><circle cx="6" cy="19" r="2.2"></circle><circle cx="18" cy="19" r="2.2"></circle><path d="M10.8 7L7 17M13.2 7L17 17"></path></svg>' +
                   '<span>' + escHtml(t('highlightOnCfg')) + '</span>' +
                 '</button>' +
@@ -4313,6 +4530,7 @@ public class RangeChecker {
           '<div class="tc-toolbar-card">' +
             '<span style="font-size:12.5px; font-weight:700; color:var(--text-primary);">' + escHtml(t('tcSummary', { n: tcs.length })) + '</span>' +
             '<div class="bar-right">' +
+              clearHlBtn +
               '<button id="btn-export-csv" type="button" class="btn btn-sm btn-soft-success">' + escHtml(t('exportCsv')) + '</button>' +
               '<button id="btn-export-md" type="button" class="btn btn-sm btn-soft-accent">' + escHtml(t('exportMd')) + '</button>' +
               '<button id="btn-copy-md" type="button" class="btn btn-sm">' + escHtml(t('copySummary')) + '</button>' +
@@ -4320,7 +4538,13 @@ public class RangeChecker {
           '</div>' +
           '<div class="flow-section">' + cardsHtml + '</div>';
 
-        // Bind test case toolbar actions
+        const clearBtnEl = document.getElementById('btn-tests-clear-hl');
+        if (clearBtnEl) {
+          clearBtnEl.addEventListener('click', function () {
+            highlightTestCaseOnCfg(null, false);
+          });
+        }
+
         document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
         document.getElementById('btn-export-md').addEventListener('click', function () {
           if (!state.analysis) return;
@@ -4333,7 +4557,6 @@ public class RangeChecker {
           copyToClipboard(buildMarkdownReport(state.analysis));
         });
 
-        // Clicking a test case card or its "Highlight on CFG" button highlights its path on the CFG
         container.querySelectorAll('.tc-card').forEach(function (card) {
           card.addEventListener('click', function (e) {
             const idx = Number(card.getAttribute('data-tc-index'));
@@ -4426,6 +4649,7 @@ public class RangeChecker {
           const dec = tc.decisions.map(function (d) { return '#' + d.nodeId + ' ' + d.cond + ' (' + d.branch + ')'; }).join('; ') || 'Direct';
           lines.push('| ' + tc.id + ' | `' + tc.sequenceStr + '` | ' + dec.replace(/\|/g, '\\|') + ' | `' + tc.sampleInput + '` | ' + tc.expectedTrace.join(' ; ').replace(/\|/g, '\\|') + ' |');
         });
+        lines.push('', '---', '_Generated by CodeFlow Studio • Developed by T H Mahir (https://bio.link/thmahir) • Co-built with Gemini AI_');
         return lines.join('\n');
       }
 
@@ -4496,6 +4720,10 @@ public class RangeChecker {
               '</tr></thead>' +
               '<tbody>' + tcRows + '</tbody>' +
             '</table>' +
+          '</div>' +
+          '<div class="print-block" style="margin-top:18px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:10.5px;color:#475569;">' +
+            '<p style="margin:0 0 4px;"><strong>CodeFlow Studio</strong> • Developed by <strong>T H Mahir</strong> (github.com/mahircce • bio.link/thmahir) • Co-built with <strong>Gemini AI</strong></p>' +
+            '<p style="margin:0;color:#64748b;">' + escHtml(t('disclaimer')) + '</p>' +
           '</div>';
 
         window.print();
@@ -4581,6 +4809,13 @@ public class RangeChecker {
         document.documentElement.lang = state.uiLang;
         const lbl = document.getElementById('lang-toggle-label');
         if (lbl) lbl.textContent = state.uiLang === 'en' ? 'বাংলা' : 'English';
+
+        const brandRefresh = document.getElementById('brand-refresh');
+        if (brandRefresh) {
+          brandRefresh.setAttribute('title', t('refreshTooltip'));
+          brandRefresh.setAttribute('aria-label', 'CodeFlow Studio — ' + t('refreshTooltip'));
+        }
+
         document.querySelectorAll('[data-i18n]').forEach(function (el) {
           el.textContent = t(el.getAttribute('data-i18n'));
         });
@@ -4622,144 +4857,158 @@ public class RangeChecker {
       }
 
       function initApp() {
-        const codeInput = document.getElementById('code-input');
-        const lineNumbers = document.getElementById('line-numbers');
+        try {
+          const codeInput = document.getElementById('code-input');
+          const lineNumbers = document.getElementById('line-numbers');
 
-        codeInput.addEventListener('input', updateLineNumbers);
-        codeInput.addEventListener('scroll', function () { lineNumbers.scrollTop = codeInput.scrollTop; });
-        codeInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Tab') {
-            e.preventDefault();
-            const start = codeInput.selectionStart;
-            const end = codeInput.selectionEnd;
-            codeInput.value = codeInput.value.substring(0, start) + '    ' + codeInput.value.substring(end);
-            codeInput.selectionStart = codeInput.selectionEnd = start + 4;
-            updateLineNumbers();
-          } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-            e.preventDefault();
-            analyzeCode(false);
+          // Clickable Brand Title -> Reliable Full Page Refresh
+          const brandRefresh = document.getElementById('brand-refresh');
+          if (brandRefresh) {
+            brandRefresh.addEventListener('click', function (e) {
+              e.preventDefault();
+              window.location.reload();
+            });
           }
-        });
 
-        document.getElementById('btn-analyze').addEventListener('click', function () { analyzeCode(false); });
-        document.getElementById('btn-clear').addEventListener('click', function () {
-          codeInput.value = '';
+          codeInput.addEventListener('input', updateLineNumbers);
+          codeInput.addEventListener('scroll', function () { lineNumbers.scrollTop = codeInput.scrollTop; });
+          codeInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') {
+              e.preventDefault();
+              const start = codeInput.selectionStart;
+              const end = codeInput.selectionEnd;
+              codeInput.value = codeInput.value.substring(0, start) + '    ' + codeInput.value.substring(end);
+              codeInput.selectionStart = codeInput.selectionEnd = start + 4;
+              updateLineNumbers();
+            } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+              e.preventDefault();
+              analyzeCode(false);
+            }
+          });
+
+          document.getElementById('btn-analyze').addEventListener('click', function () { analyzeCode(false); });
+          document.getElementById('btn-clear').addEventListener('click', function () {
+            codeInput.value = '';
+            updateLineNumbers();
+            hideErrorBanner();
+            codeInput.focus();
+          });
+          document.getElementById('btn-error-dismiss').addEventListener('click', hideErrorBanner);
+          document.getElementById('toggle-compound').addEventListener('change', function () { analyzeCode(false); });
+          document.getElementById('lang-select').addEventListener('change', function () { analyzeCode(true); });
+
+          // Sample presets
+          document.querySelectorAll('.preset-chip').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const key = btn.getAttribute('data-preset');
+              const preset = PRESETS[key];
+              if (!preset) return;
+              document.querySelectorAll('.preset-chip').forEach(function (b) { b.classList.remove('active'); });
+              btn.classList.add('active');
+              codeInput.value = preset.code;
+              document.getElementById('lang-select').value = preset.lang;
+              updateLineNumbers();
+              analyzeCode(false);
+            });
+          });
+
+          // File upload & Drag-and-Drop
+          document.getElementById('file-upload').addEventListener('change', function (e) {
+            if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
+            e.target.value = '';
+          });
+
+          const dropZone = document.getElementById('drop-zone');
+          const dropOverlay = document.getElementById('drop-overlay');
+          let dragCount = 0;
+          dropZone.addEventListener('dragenter', function (e) {
+            e.preventDefault();
+            dragCount++;
+            dropOverlay.classList.add('visible');
+          });
+          dropZone.addEventListener('dragover', function (e) { e.preventDefault(); });
+          dropZone.addEventListener('dragleave', function () {
+            dragCount--;
+            if (dragCount <= 0) { dragCount = 0; dropOverlay.classList.remove('visible'); }
+          });
+          dropZone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            dragCount = 0;
+            dropOverlay.classList.remove('visible');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+              loadFile(e.dataTransfer.files[0]);
+            }
+          });
+
+          // Tabs
+          document.querySelectorAll('.tab-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+          });
+
+          // Clear Highlight buttons
+          document.querySelectorAll('[data-clear-highlight]').forEach(function (btn) {
+            btn.addEventListener('click', function () { highlightTestCaseOnCfg(null, false); });
+          });
+
+          // Sync White BG export checkboxes across diagram tabs
+          const whiteCbs = document.querySelectorAll('.export-white-bg');
+          whiteCbs.forEach(function (cb) {
+            cb.addEventListener('change', function () {
+              whiteCbs.forEach(function (o) { o.checked = cb.checked; });
+            });
+          });
+
+          // Zoom, Fit, Reset buttons
+          document.querySelectorAll('[data-zoom]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const parts = btn.getAttribute('data-zoom').split(':');
+              if (parts[1] === 'in') zoomDiagram(parts[0], 1.2);
+              else if (parts[1] === 'out') zoomDiagram(parts[0], 0.82);
+              else if (parts[1] === 'fit') fitDiagram(parts[0]);
+              else resetDiagram(parts[0]);
+            });
+          });
+
+          // Export buttons
+          document.querySelectorAll('[data-export]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const parts = btn.getAttribute('data-export').split(':');
+              exportDiagram(parts[0], parts[1]);
+            });
+          });
+
+          document.getElementById('btn-export-pdf').addEventListener('click', exportPdfReport);
+
+          // UI Language Toggle
+          document.getElementById('btn-lang-toggle').addEventListener('click', function () {
+            state.uiLang = state.uiLang === 'en' ? 'bn' : 'en';
+            applyLanguageUI();
+          });
+
+          // Theme Toggle
+          document.getElementById('btn-theme-toggle').addEventListener('click', function () {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('icon-sun').style.display = isDark ? 'none' : 'block';
+            document.getElementById('icon-moon').style.display = isDark ? 'block' : 'none';
+            if (state.cfgLayout) renderLiveDiagram('cfg-svg', state.cfgLayout, 'cfg', true);
+            if (state.flowLayout) renderLiveDiagram('flowchart-svg', state.flowLayout, 'flowchart', true);
+          });
+
+          // Initialize pan & zoom
+          initPanZoom('cfg-viewport', 'cfg');
+          initPanZoom('flowchart-viewport', 'flowchart');
+
+          // Preload default nested Python example and analyze immediately
+          codeInput.value = PRESETS.pythonNested.code;
+          document.getElementById('lang-select').value = 'python';
           updateLineNumbers();
-          hideErrorBanner();
-          codeInput.focus();
-        });
-        document.getElementById('btn-error-dismiss').addEventListener('click', hideErrorBanner);
-        document.getElementById('toggle-compound').addEventListener('change', function () { analyzeCode(false); });
-        document.getElementById('lang-select').addEventListener('change', function () { analyzeCode(true); });
-
-        // Sample presets
-        document.querySelectorAll('.preset-chip').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const key = btn.getAttribute('data-preset');
-            const preset = PRESETS[key];
-            if (!preset) return;
-            document.querySelectorAll('.preset-chip').forEach(function (b) { b.classList.remove('active'); });
-            btn.classList.add('active');
-            codeInput.value = preset.code;
-            document.getElementById('lang-select').value = preset.lang;
-            updateLineNumbers();
-            analyzeCode(false);
-          });
-        });
-
-        // File upload & Drag-and-Drop
-        document.getElementById('file-upload').addEventListener('change', function (e) {
-          if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
-          e.target.value = '';
-        });
-
-        const dropZone = document.getElementById('drop-zone');
-        const dropOverlay = document.getElementById('drop-overlay');
-        let dragCount = 0;
-        dropZone.addEventListener('dragenter', function (e) {
-          e.preventDefault();
-          dragCount++;
-          dropOverlay.classList.add('visible');
-        });
-        dropZone.addEventListener('dragover', function (e) { e.preventDefault(); });
-        dropZone.addEventListener('dragleave', function () {
-          dragCount--;
-          if (dragCount <= 0) { dragCount = 0; dropOverlay.classList.remove('visible'); }
-        });
-        dropZone.addEventListener('drop', function (e) {
-          e.preventDefault();
-          dragCount = 0;
-          dropOverlay.classList.remove('visible');
-          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-            loadFile(e.dataTransfer.files[0]);
-          }
-        });
-
-        // Tabs
-        document.querySelectorAll('.tab-btn').forEach(function (btn) {
-          btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
-        });
-
-        // Clear Highlight buttons
-        document.querySelectorAll('[data-clear-highlight]').forEach(function (btn) {
-          btn.addEventListener('click', function () { highlightTestCaseOnCfg(null, false); });
-        });
-
-        // Sync White BG export checkboxes across diagram tabs
-        const whiteCbs = document.querySelectorAll('.export-white-bg');
-        whiteCbs.forEach(function (cb) {
-          cb.addEventListener('change', function () {
-            whiteCbs.forEach(function (o) { o.checked = cb.checked; });
-          });
-        });
-
-        // Zoom, Fit, Reset buttons
-        document.querySelectorAll('[data-zoom]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const parts = btn.getAttribute('data-zoom').split(':');
-            if (parts[1] === 'in') zoomDiagram(parts[0], 1.2);
-            else if (parts[1] === 'out') zoomDiagram(parts[0], 0.82);
-            else if (parts[1] === 'fit') fitDiagram(parts[0]);
-            else resetDiagram(parts[0]);
-          });
-        });
-
-        // Export buttons
-        document.querySelectorAll('[data-export]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            const parts = btn.getAttribute('data-export').split(':');
-            exportDiagram(parts[0], parts[1]);
-          });
-        });
-
-        document.getElementById('btn-export-pdf').addEventListener('click', exportPdfReport);
-
-        // UI Language Toggle
-        document.getElementById('btn-lang-toggle').addEventListener('click', function () {
-          state.uiLang = state.uiLang === 'en' ? 'bn' : 'en';
           applyLanguageUI();
-        });
-
-        // Theme Toggle
-        document.getElementById('btn-theme-toggle').addEventListener('click', function () {
-          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-          document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
-          document.getElementById('icon-sun').style.display = isDark ? 'none' : 'block';
-          document.getElementById('icon-moon').style.display = isDark ? 'block' : 'none';
-          if (state.cfgLayout) renderLiveDiagram('cfg-svg', state.cfgLayout, 'cfg', true);
-          if (state.flowLayout) renderLiveDiagram('flowchart-svg', state.flowLayout, 'flowchart', true);
-        });
-
-        // Initialize pan & zoom
-        initPanZoom('cfg-viewport', 'cfg');
-        initPanZoom('flowchart-viewport', 'flowchart');
-
-        // Preload default nested Python example and analyze immediately
-        codeInput.value = PRESETS.pythonNested.code;
-        document.getElementById('lang-select').value = 'python';
-        updateLineNumbers();
-        applyLanguageUI();
-        analyzeCode(true);
+          analyzeCode(true);
+        } catch (err) {
+          console.error('[CodeFlow Studio] Initialization error:', err);
+          showErrorBanner('Initialization error: ' + (err && err.message ? err.message : String(err)));
+        }
       }
 
       if (document.readyState === 'loading') {
@@ -4767,9 +5016,9 @@ public class RangeChecker {
       } else {
         initApp();
       }
-    })(); //thmahir(edu/swe)
+    })();
+
+    //thmahir(swe-edu-2026)
   </script>
 </body>
 </html>
-
-
