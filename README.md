@@ -93,21 +93,6 @@ Open `index.html` in any modern browser *(for testing Service Worker / PWA insta
 
 ---
 
-## Project Structure
-
-```text
-CodeFlow-Studio/
-├── index.html       # Complete self-contained app (HTML5, CSS3, Vanilla JS)
-├── manifest.json    # PWA Web App Manifest (standalone mode & app icons)
-├── sw.js            # Service Worker for offline caching
-├── logo.svg         # Primary vector logo & browser tab favicon
-├── icon-192.png     # PWA app icon (192x192)
-├── icon-512.png     # PWA app icon (512x512)
-├── og-banner.png    # Social share Open Graph banner (1200x630)
-└── README.md        # Project documentation
-```
-
----
 
 ## Cyclomatic Complexity Formulas
 
