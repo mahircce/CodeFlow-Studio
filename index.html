@@ -5,29 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CodeFlow Studio — CFG, Flowchart &amp; Cyclomatic Complexity Analyzer</title>
 
-  <!-- Primary SEO, Author & Mobile PWA Metadata -->
+  <!-- Primary SEO & Author Metadata -->
   <meta name="description" content="Analyze C, C++, Python, Java &amp; JavaScript code to automatically generate Control Flow Graphs (CFG), Flowcharts, Cyclomatic Complexity, and Test Cases." />
   <meta name="author" content="T H Mahir" />
-  <meta name="theme-color" content="#4f46e5" id="themeColorMeta" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="CodeFlow Studio" />
+  <meta name="theme-color" content="#4f46e5" />
 
-  <!-- PWA Web App Manifest & Icons -->
-  <link rel="manifest" href="manifest.json" />
+  <!-- Instant Browser Tab Favicon (Inline SVG Data-URI) + Apple Touch Icon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M28.2 21.5L21 41.5M35.8 21.5L43 41.5M25.5 46h13' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='16' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='46' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='45' cy='46' r='6.5' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <link rel="icon" href="logo.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="logo.svg" />
+  <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M28.2 21.5L21 41.5M35.8 21.5L43 41.5M25.5 46h13' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='16' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='46' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='45' cy='46' r='6.5' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="favicon.png" />
 
   <!-- Open Graph Social Share Banner Metadata (Facebook, Messenger, WhatsApp, LinkedIn) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="CodeFlow Studio" />
   <meta property="og:title" content="CodeFlow Studio — CFG, Flowchart &amp; Cyclomatic Complexity Analyzer" />
   <meta property="og:description" content="Paste or upload C, C++, Python, Java, or JS code to generate interactive Control Flow Graphs, Flowcharts, McCabe Cyclomatic Complexity, and automated Test Cases." />
-  <meta property="og:url" content="https://codeflow-studio.thmahir.me/" />
-  <meta property="og:image" content="https://codeflow-studio.thmahir.me/og-banner.png" />
-  <meta property="og:image:secure_url" content="https://codeflow-studio.thmahir.me/og-banner.png" />
+  <meta property="og:url" content="https://mahircce.github.io/" />
+  <meta property="og:image" content="https://mahircce.github.io/og-banner.png" />
+  <meta property="og:image:secure_url" content="https://mahircce.github.io/og-banner.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -37,7 +32,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="CodeFlow Studio — CFG, Flowchart &amp; Cyclomatic Complexity Analyzer" />
   <meta name="twitter:description" content="Instant Control Flow Graph, Flowchart, Cyclomatic Complexity &amp; Test Case generator for C, C++, Python, Java &amp; JS." />
-  <meta name="twitter:image" content="https://codeflow-studio.thmahir.me/og-banner.png" />
+  <meta name="twitter:image" content="https://mahircce.github.io/og-banner.png" />
 
   <style>
     /* =========================================================================
@@ -1623,191 +1618,8 @@
     .toast-error { background: #e11d48; color: #ffffff; border-color: #fb7185; }
     .toast-info { background: #1e293b; color: #ffffff; border-color: #334155; }
 
-    /* PWA Install Guide Modal */
-    .pwa-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(4px);
-    }
-
-    .pwa-modal-backdrop.visible {
-      display: flex;
-    }
-
-    .pwa-modal {
-      width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: var(--radius-lg);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-lg);
-      color: var(--text-primary);
-    }
-
-    .pwa-modal-header {
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--bg-subtle);
-    }
-
-    .pwa-modal-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-
-    .pwa-modal-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .pwa-modal-sub {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .pwa-modal-close {
-      background: transparent;
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      width: 30px;
-      height: 30px;
-      border-radius: var(--radius-sm);
-      font-size: 18px;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .pwa-modal-close:hover {
-      background: var(--bg-muted);
-      color: var(--text-primary);
-    }
-
-    .pwa-modal-body {
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .pwa-os-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .pwa-os-card {
-      padding: 14px;
-      border-radius: var(--radius-md);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-    }
-
-    .pwa-os-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .pwa-os-badge {
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .pwa-os-badge.android {
-      background: var(--success-soft);
-      color: var(--success-text);
-      border: 1px solid var(--success-border);
-    }
-
-    .pwa-os-badge.ios {
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      border: 1px solid var(--accent-border);
-    }
-
-    .pwa-steps {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      line-height: 1.45;
-    }
-
-    .pwa-steps li {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .pwa-step-num {
-      width: 19px;
-      height: 19px;
-      border-radius: var(--radius-full);
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    .pwa-modal-note {
-      margin: 0;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: var(--info-soft);
-      border: 1px solid var(--info-border);
-      color: var(--text-secondary);
-      font-size: 11.5px;
-      line-height: 1.45;
-    }
-
-    .pwa-modal-footer {
-      padding: 12px 18px;
-      border-top: 1px solid var(--border-color);
-      background: var(--bg-subtle);
-      display: flex;
-      justify-content: flex-end;
-    }
-
     /* =========================================================================
-       11. RESPONSIVE BREAKPOINTS (<= 980px / 900px: NATURAL FULL-PAGE SCROLLING)
+       11. RESPONSIVE BREAKPOINTS (<= 980px: NATURAL FULL-PAGE SCROLLING)
        ========================================================================= */
     @media (max-width: 980px) {
       html, body {
@@ -1877,9 +1689,6 @@
       .tc-grid {
         grid-template-columns: 1fr;
       }
-      .pwa-os-grid {
-        grid-template-columns: 1fr;
-      }
     }
 
     /* =========================================================================
@@ -1941,22 +1750,21 @@
           <div class="brand-icon" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="5" r="2.5"></circle>
-      #app-shell, #toast-container, #node-tooltip, #pwa-install-modal {
-        display: none !important;
-      }
-      #print-report {
-/* ... existing code ... -->
-        <div class="header-actions">
-          <button id="btn-install-app" type="button" class="btn btn-soft-success" title="Install as Web App">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="5" y="2" width="14" height="20" rx="2.5" ry="2.5"></rect>
-              <path d="M12 7v7"></path>
-              <polyline points="9 11 12 14 15 11"></polyline>
-              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              <circle cx="6" cy="18" r="2.5"></circle>
+              <circle cx="18" cy="18" r="2.5"></circle>
+              <path d="M10.6 7.2L7.2 15.6M13.4 7.2L16.8 15.6M8.5 18h7"></path>
             </svg>
-            <span data-i18n="installApp">Install App</span>
-          </button>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1 class="brand-title">CodeFlow Studio</h1>
+              <span class="pill-badge" data-i18n="offlineBadge">100% Offline &amp; Client-Side</span>
+            </div>
+            <p class="brand-subtitle" data-i18n="subtitle">CFG, Flowchart, Cyclomatic Complexity &amp; Automated Test Case Analyzer</p>
+          </div>
+        </a>
 
+        <div class="header-actions">
           <button id="btn-export-pdf" type="button" class="btn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -2276,74 +2084,6 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" aria-live="polite"></div>
 
-  <!-- Bilingual Mobile PWA Install Instructions Modal -->
-  <div id="pwa-install-modal" class="pwa-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title">
-    <div class="pwa-modal">
-      <div class="pwa-modal-header">
-        <div class="pwa-modal-title-wrap">
-          <div class="brand-icon" style="width:36px;height:36px;" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="5" r="2.5"></circle>
-              <circle cx="6" cy="18" r="2.5"></circle>
-              <circle cx="18" cy="18" r="2.5"></circle>
-              <path d="M10.6 7.2L7.2 15.6M13.4 7.2L16.8 15.6M8.5 18h7"></path>
-            </svg>
-          </div>
-          <div>
-            <h2 id="pwa-modal-title" class="pwa-modal-title" data-i18n="installModalTitle">Install CodeFlow Studio</h2>
-            <p class="pwa-modal-sub" data-i18n="installModalSub">Add to your Home Screen for full-screen, offline access like a native app.</p>
-          </div>
-        </div>
-        <button id="btn-pwa-modal-close" type="button" class="pwa-modal-close" aria-label="Close">&times;</button>
-      </div>
-
-      <div class="pwa-modal-body">
-        <div class="pwa-os-grid">
-          <div class="pwa-os-card">
-            <div class="pwa-os-head">
-              <span class="pwa-os-badge android" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="5" y="2" width="14" height="20" rx="2"></rect>
-                  <line x1="12" y1="18" x2="12.01" y2="18"></line>
-                </svg>
-              </span>
-              <span data-i18n="androidTitle">Android (Chrome)</span>
-            </div>
-            <ol class="pwa-steps">
-              <li><span class="pwa-step-num">1</span><span data-i18n="androidStep1">Tap the three-dot menu (⋮) in the top-right corner of Chrome.</span></li>
-              <li><span class="pwa-step-num">2</span><span data-i18n="androidStep2">Select "Install app" or "Add to Home screen".</span></li>
-              <li><span class="pwa-step-num">3</span><span data-i18n="androidStep3">Tap "Install" to add CodeFlow Studio to your Home Screen.</span></li>
-            </ol>
-          </div>
-
-          <div class="pwa-os-card">
-            <div class="pwa-os-head">
-              <span class="pwa-os-badge ios" aria-hidden="true">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
-                  <polyline points="16 6 12 2 8 6"></polyline>
-                  <line x1="12" y1="2" x2="12" y2="15"></line>
-                </svg>
-              </span>
-              <span data-i18n="iosTitle">iPhone / iPad (Safari)</span>
-            </div>
-            <ol class="pwa-steps">
-              <li><span class="pwa-step-num">1</span><span data-i18n="iosStep1">Open in Safari and tap the Share icon at the bottom bar.</span></li>
-              <li><span class="pwa-step-num">2</span><span data-i18n="iosStep2">Scroll down and select "Add to Home Screen".</span></li>
-              <li><span class="pwa-step-num">3</span><span data-i18n="iosStep3">Tap "Add" in the top-right corner to launch as a full-screen app.</span></li>
-            </ol>
-          </div>
-        </div>
-
-        <p class="pwa-modal-note" data-i18n="installNote">Once hosted on HTTPS (codeflow-studio.thmahir.me) with manifest.json &amp; sw.js, Android Chrome and desktop browsers also support one-tap native installation.</p>
-      </div>
-
-      <div class="pwa-modal-footer">
-        <button id="btn-pwa-modal-ok" type="button" class="btn btn-primary btn-sm" data-i18n="gotIt">Got it</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Clean Printable Full Report Container -->
   <div id="print-report"></div>
 
@@ -2362,20 +2102,6 @@
           offlineBadge: '100% Offline & Client-Side',
           subtitle: 'CFG, Flowchart, Cyclomatic Complexity & Automated Test Case Analyzer',
           refreshTooltip: 'Click to refresh',
-          installApp: 'Install App',
-          installModalTitle: 'Install CodeFlow Studio',
-          installModalSub: 'Add to your Home Screen for full-screen, offline access like a native app.',
-          androidTitle: 'Android (Chrome)',
-          androidStep1: 'Tap the three-dot menu (⋮) in the top-right corner of Chrome.',
-          androidStep2: 'Select "Install app" or "Add to Home screen".',
-          androidStep3: 'Tap "Install" to add CodeFlow Studio to your Home Screen.',
-          iosTitle: 'iPhone / iPad (Safari)',
-          iosStep1: 'Open in Safari and tap the Share icon at the bottom bar.',
-          iosStep2: 'Scroll down and select "Add to Home Screen".',
-          iosStep3: 'Tap "Add" in the top-right corner to launch as a full-screen app.',
-          installNote: 'Once hosted on HTTPS (codeflow-studio.thmahir.me) with manifest.json & sw.js, Android Chrome and desktop browsers also support one-tap native installation.',
-          gotIt: 'Got it',
-          toastInstalled: 'CodeFlow Studio installed successfully!',
           exportPdf: 'Full Report (PDF)',
           sourceCode: 'SOURCE CODE',
           langAuto: 'Auto Detect',
@@ -2451,20 +2177,6 @@
           offlineBadge: '১০০% অফলাইন ও ক্লায়েন্ট-সাইড',
           subtitle: 'CFG, ফ্লো চার্ট, Cyclomatic Complexity ও অটোমেটেড টেস্ট কেস অ্যানালাইজার',
           refreshTooltip: 'রিলোড করতে ক্লিক করুন',
-          installApp: 'অ্যাপ ইনস্টল',
-          installModalTitle: 'CodeFlow Studio অ্যাপ ইনস্টল',
-          installModalSub: 'নেটিভ অ্যাপের মতো ফুল-স্ক্রিন ও অফলাইনে ব্যবহারের জন্য হোম স্ক্রিনে যোগ করুন।',
-          androidTitle: 'অ্যান্ড্রয়েড (Chrome)',
-          androidStep1: 'Chrome ব্রাউজারের ওপরের ডানদিকে তিন-ডট মেনু (⋮)-এ ট্যাপ করুন।',
-          androidStep2: '"Install app" অথবা "Add to Home screen" অপশনটি বেছে নিন।',
-          androidStep3: '"Install" ট্যাপ করলেই আপনার ফোনের হোম স্ক্রিনে অ্যাপটি যুক্ত হয়ে যাবে।',
-          iosTitle: 'আইফোন / আইপ্যাড (Safari)',
-          iosStep1: 'Safari ব্রাউজারে সাইটটি খুলে নিচের Share আইকনে ট্যাপ করুন।',
-          iosStep2: 'নিচে স্ক্রল করে "Add to Home Screen" অপশনটি সিলেক্ট করুন।',
-          iosStep3: 'ওপরের ডানদিকে "Add" ট্যাপ করলেই ফুল-স্ক্রিন অ্যাপ হিসেবে চালু হবে।',
-          installNote: 'HTTPS-এ (codeflow-studio.thmahir.me) manifest.json ও sw.js ফাইল যুক্ত থাকলে অ্যান্ড্রয়েড Chrome ও ডেক্সটপ ব্রাউজারে এক ক্লিকেই ইনস্টল পপআপ আসবে।',
-          gotIt: 'বুঝেছি',
-          toastInstalled: 'CodeFlow Studio সফলভাবে ইনস্টল হয়েছে!',
           exportPdf: 'পূর্ণ রিপোর্ট (PDF)',
           sourceCode: 'সোর্স কোড',
           langAuto: 'অটো ডিটেক্ট',
@@ -5080,108 +4792,8 @@ public class RangeChecker {
       }
 
       /* -----------------------------------------------------------------------
-       * 16. UI SYNC, PWA INSTALLATION, FILE UPLOAD & INITIALIZATION
+       * 16. UI SYNC, FILE UPLOAD & INITIALIZATION
        * ----------------------------------------------------------------------- */
-      let deferredInstallPrompt = null;
-
-      function isStandalonePWA() {
-        try {
-          return Boolean(
-            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-            window.navigator.standalone === true
-          );
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function updateThemeColorMeta(isDark) {
-        const meta = document.getElementById('themeColorMeta');
-        if (meta) meta.setAttribute('content', isDark ? '#0f172a' : '#4f46e5');
-      }
-
-      function openPwaModal() {
-        const modal = document.getElementById('pwa-install-modal');
-        if (modal) modal.classList.add('visible');
-      }
-
-      function closePwaModal() {
-        const modal = document.getElementById('pwa-install-modal');
-        if (modal) modal.classList.remove('visible');
-      }
-
-      function initPWA() {
-        const installBtn = document.getElementById('btn-install-app');
-        const modal = document.getElementById('pwa-install-modal');
-        const closeBtn = document.getElementById('btn-pwa-modal-close');
-        const okBtn = document.getElementById('btn-pwa-modal-ok');
-
-        // Hide install button if already launched in standalone PWA mode
-        if (installBtn && isStandalonePWA()) {
-          installBtn.style.display = 'none';
-        }
-
-        // Capture native install prompt event (Android Chrome, Edge, Desktop)
-        window.addEventListener('beforeinstallprompt', function (e) {
-          e.preventDefault();
-          deferredInstallPrompt = e;
-          if (installBtn && !isStandalonePWA()) {
-            installBtn.style.display = 'inline-flex';
-          }
-        });
-
-        // Trigger native prompt if available, otherwise open bilingual guide modal
-        if (installBtn) {
-          installBtn.addEventListener('click', function () {
-            if (deferredInstallPrompt) {
-              try {
-                deferredInstallPrompt.prompt();
-                deferredInstallPrompt.userChoice.then(function () {
-                  deferredInstallPrompt = null;
-                }).catch(function () {
-                  deferredInstallPrompt = null;
-                });
-              } catch (_) {
-                openPwaModal();
-              }
-            } else {
-              openPwaModal();
-            }
-          });
-        }
-
-        // Handle app installation completion
-        window.addEventListener('appinstalled', function () {
-          deferredInstallPrompt = null;
-          closePwaModal();
-          if (installBtn) installBtn.style.display = 'none';
-          showToast(t('toastInstalled'), 'success');
-        });
-
-        // Modal dismissal handlers
-        if (closeBtn) closeBtn.addEventListener('click', closePwaModal);
-        if (okBtn) okBtn.addEventListener('click', closePwaModal);
-        if (modal) {
-          modal.addEventListener('click', function (e) {
-            if (e.target === modal) closePwaModal();
-          });
-        }
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') closePwaModal();
-        });
-
-        // Safely register Service Worker only on HTTPS or localhost
-        try {
-          if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-            window.addEventListener('load', function () {
-              try {
-                navigator.serviceWorker.register('./sw.js').catch(function () {});
-              } catch (_) {}
-            });
-          }
-        } catch (_) {}
-      }
-
       function updateLineNumbers() {
         const ta = document.getElementById('code-input');
         const ln = document.getElementById('line-numbers');
@@ -5376,17 +4988,12 @@ public class RangeChecker {
           // Theme Toggle
           document.getElementById('btn-theme-toggle').addEventListener('click', function () {
             const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            const nextDark = !isDark;
-            document.documentElement.setAttribute('data-theme', nextDark ? 'dark' : 'light');
-            updateThemeColorMeta(nextDark);
-            document.getElementById('icon-sun').style.display = nextDark ? 'block' : 'none';
-            document.getElementById('icon-moon').style.display = nextDark ? 'none' : 'block';
+            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('icon-sun').style.display = isDark ? 'none' : 'block';
+            document.getElementById('icon-moon').style.display = isDark ? 'block' : 'none';
             if (state.cfgLayout) renderLiveDiagram('cfg-svg', state.cfgLayout, 'cfg', true);
             if (state.flowLayout) renderLiveDiagram('flowchart-svg', state.flowLayout, 'flowchart', true);
           });
-
-          // Initialize PWA installation & safe Service Worker registration
-          initPWA();
 
           // Initialize pan & zoom
           initPanZoom('cfg-viewport', 'cfg');
@@ -5410,6 +5017,8 @@ public class RangeChecker {
         initApp();
       }
     })();
+
+    //thmahir(swe-edu-2026)
   </script>
 </body>
 </html>
