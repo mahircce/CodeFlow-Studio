@@ -1630,45 +1630,71 @@
     @media (max-width: 980px) {
       html, body {
         height: auto;
+        max-width: 100%;
+        overflow-x: hidden;
       }
 
       #app-shell {
         height: auto;
         min-height: 100vh;
+        width: 100%;
         overflow-y: auto;
         overflow-x: hidden;
       }
 
+      .brand-refresh-link {
+        max-width: 100%;
+      }
+
       .workspace {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         flex: none;
+        width: 100%;
         overflow: visible;
-        padding: 12px;
+        padding: 10px;
       }
 
       .pane {
         height: auto;
-        min-height: 440px;
-        overflow: visible;
+        min-height: 420px;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
       }
 
       .editor-wrap {
-        min-height: 290px;
-        height: 330px;
+        min-height: 270px;
+        height: 300px;
+        max-width: 100%;
+      }
+
+      .presets-strip,
+      .tabs-bar {
+        max-width: 100%;
+        -webkit-overflow-scrolling: touch;
       }
 
       .tab-body {
         overflow: visible;
+        min-width: 0;
+        width: 100%;
       }
 
       .diagram-tab.active {
         height: auto;
         overflow: visible;
+        width: 100%;
       }
 
       .diagram-viewport {
-        height: 450px;
+        height: 420px;
         flex: none;
+        width: 100%;
+      }
+
+      .canvas-legend {
+        max-width: calc(100% - 24px);
       }
 
       .scrollable-tab {
@@ -1679,21 +1705,6 @@
 
       .app-footer {
         padding: 12px 14px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .header-inner {
-        padding: 9px 12px;
-      }
-      .pill-badge, .canvas-hint {
-        display: none;
-      }
-      .metrics-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .tc-grid {
-        grid-template-columns: 1fr;
       }
     }
 
