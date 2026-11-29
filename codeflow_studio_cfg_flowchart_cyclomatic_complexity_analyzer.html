@@ -1,0 +1,3334 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeFlow Studio — CFG, Flowchart & Cyclomatic Complexity Analyzer</title>
+
+  <!-- Google Fonts: Noto Sans Bengali, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Bengali"', '"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base typography & smooth scrollbar styling */
+    body {
+      font-family: 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.65);
+    }
+
+    /* Code editor synchronized scroll & line height precision */
+    .editor-font {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      tab-size: 4;
+    }
+
+    /* Subtle dot-grid canvas background for diagrams */
+    .diagram-grid-light {
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .dark .diagram-grid-light {
+      background-color: #0f172a;
+      background-image: radial-gradient(#334155 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Interactive cursor for pan/zoom canvas */
+    .pan-viewport {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .pan-viewport:active {
+      cursor: grabbing;
+    }
+
+    /* Hover glow for interactive SVG nodes */
+    .svg-node {
+      transition: filter 0.15s ease;
+    }
+    .svg-node:hover {
+      filter: drop-shadow(0 4px 10px rgba(79, 70, 229, 0.35));
+    }
+
+    /* Print / Full PDF Report Stylesheet */
+    #print-report {
+      display: none;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #app-shell, #toast-container, #node-tooltip {
+        display: none !important;
+      }
+      #print-report {
+        display: block !important;
+      }
+      .print-section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 18px;
+      }
+      .print-page-break {
+        break-before: page;
+        page-break-before: always;
+      }
+      .print-svg-wrap svg {
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 210mm !important;
+        display: block;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="flex flex-col min-h-screen">
+
+    <!-- Top Header Navigation -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="2.5"></circle>
+              <circle cx="6" cy="18" r="2.5"></circle>
+              <circle cx="18" cy="18" r="2.5"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 7L7 15.5M13.5 7L17 15.5M8.5 18h7"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">CodeFlow Studio</h1>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">
+                100% Client-Side
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate" data-i18n="subtitle">
+              CFG, ফ্লো চার্ট, Cyclomatic Complexity ও টেস্ট কেস অ্যানালাইজার
+            </p>
+          </div>
+        </div>
+
+        <!-- Global Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Export Full PDF Report -->
+          <button id="btn-export-pdf" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 transition">
+            <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 11v6m0 0l-2-2m2 2l2-2"></path>
+            </svg>
+            <span class="hidden sm:inline" data-i18n="exportPdf">পূর্ণ রিপোর্ট (PDF)</span>
+            <span class="sm:hidden">PDF</span>
+          </button>
+
+          <!-- Language Toggle (BN / EN) -->
+          <button id="btn-lang-toggle" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 transition"
+            title="Switch Language">
+            <span id="lang-label">EN</span>
+          </button>
+
+          <!-- Light / Dark Theme Toggle -->
+          <button id="btn-theme-toggle" type="button"
+            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 transition"
+            aria-label="Toggle Dark Mode">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split-Pane Workspace -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- LEFT PANE: Code Editor & Controls -->
+      <section class="lg:col-span-5 flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden min-h-[520px] lg:h-[calc(100vh-116px)]">
+
+        <!-- Editor Top Bar -->
+        <div class="px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/70">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="sourceCode">সোর্স কোড</span>
+            <span id="detected-lang-badge" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">Python</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Language Selector -->
+            <select id="lang-select"
+              class="text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="auto" data-i18n="langAuto">অটো ডিটেক্ট (Auto)</option>
+              <option value="python">Python (.py)</option>
+              <option value="c">C (.c)</option>
+              <option value="cpp">C++ (.cpp)</option>
+              <option value="java">Java (.java)</option>
+              <option value="javascript">JavaScript (.js)</option>
+            </select>
+
+            <!-- Upload Source File Button -->
+            <label for="file-upload"
+              class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+              <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+              </svg>
+              <span data-i18n="upload">আপলোড</span>
+            </label>
+            <input id="file-upload" type="file" accept=".c,.cpp,.cc,.h,.hpp,.py,.java,.js,.ts,.txt" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Sample Presets Strip -->
+        <div class="px-4 py-2.5 border-b border-slate-200/70 dark:border-slate-800/80 flex items-center gap-1.5 overflow-x-auto bg-white dark:bg-slate-900">
+          <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0 mr-1" data-i18n="samples">নমুনা:</span>
+          <button type="button" data-preset="pythonNested" class="preset-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 border border-indigo-200/60 dark:border-indigo-800/60 transition">
+            Nested If-Else (Py)
+          </button>
+          <button type="button" data-preset="cWhileGrade" class="preset-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/70 dark:border-slate-700 transition">
+            While &amp; Grade (C)
+          </button>
+          <button type="button" data-preset="javaForMax" class="preset-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/70 dark:border-slate-700 transition">
+            Max &amp; Loop (Java)
+          </button>
+          <button type="button" data-preset="cppSwitch" class="preset-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/70 dark:border-slate-700 transition">
+            Switch / Odd-Even (C++)
+          </button>
+        </div>
+
+        <!-- Code Editor with Line Numbers & Drag-and-Drop Overlay -->
+        <div id="drop-zone" class="relative flex-1 flex overflow-hidden bg-slate-50/40 dark:bg-slate-950/50">
+          <!-- Line Numbers Gutter -->
+          <div id="line-numbers" aria-hidden="true"
+            class="editor-font select-none text-right py-3.5 pl-3 pr-3 text-slate-400 dark:text-slate-600 bg-slate-100/70 dark:bg-slate-900/80 border-r border-slate-200/80 dark:border-slate-800 overflow-hidden shrink-0 min-w-[44px]">
+            1
+          </div>
+
+          <!-- Editable Code Textarea -->
+          <textarea id="code-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"
+            class="editor-font flex-1 w-full h-full p-3.5 bg-transparent text-slate-800 dark:text-slate-100 resize-none focus:outline-none whitespace-pre overflow-auto"
+            placeholder="// Paste your C, C++, Python, Java, or JS code here..."></textarea>
+
+          <!-- Drag & Drop Visual Overlay -->
+          <div id="drop-overlay" class="hidden absolute inset-0 bg-indigo-600/10 dark:bg-indigo-500/20 backdrop-blur-[2px] border-2 border-dashed border-indigo-500 rounded-lg flex flex-col items-center justify-center pointer-events-none z-20">
+            <svg class="w-10 h-10 text-indigo-600 dark:text-indigo-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+            <p class="text-sm font-semibold text-indigo-700 dark:text-indigo-300" data-i18n="dropFileHere">ফাইলটি এখানে ছেড়ে দিন (.c, .cpp, .py, .java, .js)</p>
+          </div>
+        </div>
+
+        <!-- Editor Bottom Bar: Options & Analyze Action -->
+        <div class="px-4 py-3 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 flex flex-wrap items-center justify-between gap-3">
+          <!-- Compound Condition Split Toggle -->
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="toggle-compound" type="checkbox"
+              class="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+            <span class="text-xs text-slate-600 dark:text-slate-300" data-i18n="splitCompound">
+              যৌগিক শর্ত (&amp;&amp; / || / and / or) আলাদা করুন
+            </span>
+          </label>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="btn-clear" type="button"
+              class="px-3 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition"
+              data-i18n="clear">
+              মুছুন
+            </button>
+            <button id="btn-analyze" type="button"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white shadow-sm shadow-indigo-500/20 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+              </svg>
+              <span data-i18n="analyze">বিশ্লেষণ করুন</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: Output Dashboard & Interactive Visualizers -->
+      <section class="lg:col-span-7 flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden min-h-[580px] lg:h-[calc(100vh-116px)]">
+
+        <!-- Output Tabs Navigation -->
+        <div class="px-3 pt-2.5 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 flex items-center gap-1 overflow-x-auto">
+          <button type="button" data-tab="cfg" class="tab-btn active shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-slate-900 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="2"></circle><circle cx="6" cy="19" r="2"></circle><circle cx="18" cy="19" r="2"></circle>
+              <path d="M11 7L7 17M13 7l4 10"></path>
+            </svg>
+            <span data-i18n="tabCfg">CFG গ্রাফ</span>
+          </button>
+
+          <button type="button" data-tab="flowchart" class="tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="7" y="3" width="10" height="4" rx="2"></rect>
+              <path d="M12 7v3m0 0l4 4-4 4-4-4 4-4zm0 8v3"></path>
+            </svg>
+            <span data-i18n="tabFlowchart">ফ্লো চার্ট</span>
+          </button>
+
+          <button type="button" data-tab="complexity" class="tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            <span data-i18n="tabComplexity">Complexity (V(G))</span>
+            <span id="badge-vg" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/70 dark:text-indigo-300">3</span>
+          </button>
+
+          <button type="button" data-tab="testcases" class="tab-btn shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+            </svg>
+            <span data-i18n="tabTestcases">টেস্ট কেস</span>
+            <span id="badge-tc" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/70 dark:text-emerald-300">3</span>
+          </button>
+        </div>
+
+        <!-- TAB PANEL 1: CFG (Control Flow Graph) -->
+        <div id="panel-cfg" class="tab-panel flex-1 flex flex-col overflow-hidden">
+          <!-- Diagram Toolbar -->
+          <div class="px-4 py-2.5 border-b border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900">
+            <!-- Quick Metrics Strip -->
+            <div id="cfg-quick-metrics" class="flex items-center gap-1.5 text-xs font-mono">
+              <!-- Populated via JS -->
+            </div>
+
+            <!-- Zoom & Export Controls -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden">
+                <button type="button" data-zoom="cfg:out" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Zoom Out">−</button>
+                <button type="button" data-zoom="cfg:fit" class="px-2 py-1 text-[11px] font-medium border-x border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition" data-i18n="fit">ফিট</button>
+                <button type="button" data-zoom="cfg:in" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Zoom In">+</button>
+              </div>
+
+              <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 px-1.5 cursor-pointer select-none" title="Export with clean white background">
+                <input type="checkbox" class="export-white-bg rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5" checked />
+                <span data-i18n="whiteBg">সাদা BG</span>
+              </label>
+
+              <button type="button" data-export="cfg:png" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 transition">PNG</button>
+              <button type="button" data-export="cfg:jpg" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 transition">JPG</button>
+              <button type="button" data-export="cfg:svg" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">SVG</button>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Canvas -->
+          <div id="cfg-viewport" class="pan-viewport relative flex-1 overflow-hidden diagram-grid-light">
+            <svg id="cfg-svg" class="w-full h-full"></svg>
+            <!-- Legend Pill -->
+            <div class="absolute bottom-3 left-3 flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200/80 dark:border-slate-700/80 text-[11px] text-slate-600 dark:text-slate-300 shadow-sm pointer-events-none">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span><span data-i18n="legendPredicate">Predicate নোড</span></span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>True</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>False</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>Loop</span>
+            </div>
+            <div class="absolute bottom-3 right-3 hidden sm:block px-2.5 py-1 rounded-lg bg-white/85 dark:bg-slate-900/85 backdrop-blur border border-slate-200/70 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400 pointer-events-none" data-i18n="panHint">
+              নোডে মাউস রাখুন কোড দেখতে • স্ক্রল জুম • ড্র্যাগ প্যান
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 2: Standard Flowchart -->
+        <div id="panel-flowchart" class="tab-panel hidden flex-1 flex flex-col overflow-hidden">
+          <!-- Flowchart Toolbar -->
+          <div class="px-4 py-2.5 border-b border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+              <span class="inline-flex items-center gap-1"><span class="w-3.5 h-2.5 rounded-full border-2 border-emerald-500 inline-block"></span>Start/End</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rotate-45 border-2 border-amber-500 inline-block mx-0.5"></span>Decision</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3.5 h-2.5 -skew-x-12 border-2 border-sky-500 inline-block"></span>I/O</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3.5 h-2.5 border-2 border-indigo-500 inline-block"></span>Process</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden">
+                <button type="button" data-zoom="flowchart:out" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Zoom Out">−</button>
+                <button type="button" data-zoom="flowchart:fit" class="px-2 py-1 text-[11px] font-medium border-x border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition" data-i18n="fit">ফিট</button>
+                <button type="button" data-zoom="flowchart:in" class="px-2 py-1 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Zoom In">+</button>
+              </div>
+
+              <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 px-1.5 cursor-pointer select-none">
+                <input type="checkbox" class="export-white-bg rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5" checked />
+                <span data-i18n="whiteBg">সাদা BG</span>
+              </label>
+
+              <button type="button" data-export="flowchart:png" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 transition">PNG</button>
+              <button type="button" data-export="flowchart:jpg" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 transition">JPG</button>
+              <button type="button" data-export="flowchart:svg" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">SVG</button>
+            </div>
+          </div>
+
+          <!-- Flowchart Interactive Viewport -->
+          <div id="flowchart-viewport" class="pan-viewport relative flex-1 overflow-hidden diagram-grid-light">
+            <svg id="flowchart-svg" class="w-full h-full"></svg>
+          </div>
+        </div>
+
+        <!-- TAB PANEL 3: Cyclomatic Complexity Dashboard -->
+        <div id="panel-complexity" class="tab-panel hidden flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- TAB PANEL 4: Independent Paths & Test Cases -->
+        <div id="panel-testcases" class="tab-panel hidden flex-1 flex flex-col overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900">
+            <span id="tc-summary-text" class="text-xs font-medium text-slate-600 dark:text-slate-300"></span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-copy-md" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition" data-i18n="copyMd">
+                Markdown কপি
+              </button>
+              <button id="btn-export-csv" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70 transition">
+                CSV
+              </button>
+              <button id="btn-export-md" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 transition">
+                Markdown (.md)
+              </button>
+            </div>
+          </div>
+          <div id="testcases-body" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Node Hover Tooltip -->
+  <div id="node-tooltip" class="fixed z-50 hidden pointer-events-none max-w-xs px-3 py-2 rounded-xl bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs shadow-xl border border-slate-700/80 backdrop-blur-sm">
+    <div class="flex items-center justify-between gap-3 mb-1">
+      <span id="tooltip-title" class="font-bold text-indigo-300"></span>
+      <span id="tooltip-line" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-800 dark:bg-slate-700 text-slate-300"></span>
+    </div>
+    <pre id="tooltip-code" class="font-mono text-[11px] text-slate-100 whitespace-pre-wrap break-all"></pre>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Printable Full PDF Report Container (Visible only during print/PDF export) -->
+  <div id="print-report" class="p-2 text-slate-900"></div>
+
+  <!-- Core Application JavaScript -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+       * 1. INTERNATIONALIZATION (Bangla & English)
+       * ========================================================================= */
+      const I18N = {
+        bn: {
+          subtitle: 'CFG, ফ্লো চার্ট, Cyclomatic Complexity ও টেস্ট কেস অ্যানালাইজার',
+          exportPdf: 'পূর্ণ রিপোর্ট (PDF)',
+          sourceCode: 'সোর্স কোড',
+          langAuto: 'অটো ডিটেক্ট (Auto)',
+          upload: 'আপলোড',
+          samples: 'নমুনা:',
+          dropFileHere: 'ফাইলটি এখানে ছেড়ে দিন (.c, .cpp, .py, .java, .js)',
+          splitCompound: 'যৌগিক শর্ত (&& / || / and / or) আলাদা করুন',
+          clear: 'মুছুন',
+          analyze: 'বিশ্লেষণ করুন',
+          tabCfg: 'CFG গ্রাফ',
+          tabFlowchart: 'ফ্লো চার্ট',
+          tabComplexity: 'Complexity (V(G))',
+          tabTestcases: 'টেস্ট কেস',
+          fit: 'ফিট',
+          whiteBg: 'সাদা BG',
+          legendPredicate: 'Predicate নোড',
+          panHint: 'নোডে মাউস রাখুন কোড দেখতে • স্ক্রল জুম • ড্র্যাগ প্যান',
+          copyMd: 'Markdown কপি',
+          nodes: 'মোট নোড (N)',
+          edges: 'মোট এজ (E)',
+          predicates: 'Predicate নোড (P)',
+          regions: 'মোট Region (R)',
+          boundedRegions: 'ভেতরের আবদ্ধ Region',
+          unboundedRegion: 'বাইরের খোলা Region',
+          vgTitle: 'Cyclomatic Complexity, V(G)',
+          formulasTitle: 'McCabe-এর ৩টি সূত্র দিয়ে ধাপে ধাপে হিসাব',
+          formulaEdgeNode: '১. এজ ও নোড সূত্র',
+          formulaPredicate: '২. Predicate নোড সূত্র',
+          formulaRegion: '৩. Region সূত্র',
+          regionDetail: 'ভেতরের {b}টি আবদ্ধ + বাইরের 1টি খোলা = মোট {r}টি Region',
+          nodeMapTitle: 'নোড ম্যাপিং টেবিল (Node Mapping)',
+          colNodeId: 'নোড',
+          colLine: 'লাইন',
+          colCode: 'কোড স্টেটমেন্ট',
+          colType: 'ধরন',
+          colOutDeg: 'আউট-ডিগ্রি',
+          riskSimple: 'সহজ ও নিম্ন ঝুঁকি (Simple — 1–10)',
+          riskModerate: 'মাঝারি জটিলতা (Moderate — 11–20)',
+          riskHigh: 'উচ্চ জটিলতা ও ঝুঁকি (High — 21–50)',
+          riskVeryHigh: 'অত্যন্ত জটিল / অ-টেস্টযোগ্য (Very High > 50)',
+          tcSummary: 'ন্যূনতম {n}টি Independent Path (Basis Set) ও নমুনা টেস্ট কেস পাওয়া গেছে',
+          colPathId: 'টেস্ট কেস',
+          colSequence: 'নির্বাহের পথ (Node Sequence)',
+          colDecisions: 'শর্ত ও সিদ্ধান্ত',
+          colSampleInput: 'নমুনা ইনপুট',
+          colExpected: 'প্রত্যাশিত আউটপুট / ফলাফল',
+          noCondition: 'সরাসরি প্রবাহ (কোনো শর্ত নেই)',
+          noOutput: 'প্রোগ্রাম স্বাভাবিক সমাপ্তি',
+          toastAnalyzed: 'কোড সফলভাবে বিশ্লেষণ করা হয়েছে!',
+          toastEmpty: 'বিশ্লেষণের জন্য অনুগ্রহ করে কোড লিখুন বা ফাইল আপলোড করুন।',
+          toastExported: '{fmt} ফাইল ডাউনলোড হয়েছে!',
+          toastCopied: 'ক্লিপবোর্ডে কপি করা হয়েছে!',
+          toastFileLoaded: '"{name}" ফাইল লোড হয়েছে।',
+          emptyDiagram: 'কোড পেস্ট করে "বিশ্লেষণ করুন" বাটনে ক্লিক করুন',
+          typePredicate: 'Decision / Predicate',
+          typeLoop: 'Loop Condition',
+          typeIo: 'Input / Output',
+          typeProcess: 'Process / Statement',
+          typeReturn: 'Return / Exit',
+          typeEnd: 'End Node',
+          typeSwitch: 'Switch Branch',
+          reportTitle: 'CodeFlow Studio — পূর্ণাঙ্গ বিশ্লেষণ রিপোর্ট',
+        },
+        en: {
+          subtitle: 'CFG, Flowchart, Cyclomatic Complexity & Test Case Analyzer',
+          exportPdf: 'Full Report (PDF)',
+          sourceCode: 'Source Code',
+          langAuto: 'Auto Detect',
+          upload: 'Upload',
+          samples: 'Samples:',
+          dropFileHere: 'Drop source file here (.c, .cpp, .py, .java, .js)',
+          splitCompound: 'Split compound conditions (&& / || / and / or)',
+          clear: 'Clear',
+          analyze: 'Analyze',
+          tabCfg: 'CFG Graph',
+          tabFlowchart: 'Flowchart',
+          tabComplexity: 'Complexity (V(G))',
+          tabTestcases: 'Test Cases',
+          fit: 'Fit',
+          whiteBg: 'White BG',
+          legendPredicate: 'Predicate Node',
+          panHint: 'Hover nodes for source code • Scroll zoom • Drag pan',
+          copyMd: 'Copy Markdown',
+          nodes: 'Nodes (N)',
+          edges: 'Edges (E)',
+          predicates: 'Predicate Nodes (P)',
+          regions: 'Total Regions (R)',
+          boundedRegions: 'Bounded Regions',
+          unboundedRegion: 'Unbounded Region',
+          vgTitle: 'Cyclomatic Complexity, V(G)',
+          formulasTitle: 'All 3 McCabe Formulas (Step-by-Step)',
+          formulaEdgeNode: '1. Edge & Node Formula',
+          formulaPredicate: '2. Predicate Node Formula',
+          formulaRegion: '3. Region Formula',
+          regionDetail: '{b} bounded + 1 unbounded = {r} total regions',
+          nodeMapTitle: 'Node Mapping Table',
+          colNodeId: 'Node',
+          colLine: 'Line',
+          colCode: 'Code Statement',
+          colType: 'Type',
+          colOutDeg: 'Out-Degree',
+          riskSimple: 'Simple / Low Risk (1–10)',
+          riskModerate: 'Moderate Complexity (11–20)',
+          riskHigh: 'High Complexity / Risk (21–50)',
+          riskVeryHigh: 'Very High Risk / Untestable (> 50)',
+          tcSummary: 'Found {n} Independent Paths (Basis Set) & Automated Test Cases',
+          colPathId: 'Test Case',
+          colSequence: 'Execution Path (Node Sequence)',
+          colDecisions: 'Branch Decisions',
+          colSampleInput: 'Sample Input',
+          colExpected: 'Expected Output / Outcome',
+          noCondition: 'Direct sequential flow',
+          noOutput: 'Normal program termination',
+          toastAnalyzed: 'Code analyzed successfully!',
+          toastEmpty: 'Please paste some code or upload a file to analyze.',
+          toastExported: 'Exported {fmt} file!',
+          toastCopied: 'Copied to clipboard!',
+          toastFileLoaded: 'Loaded "{name}".',
+          emptyDiagram: 'Paste code and click "Analyze" to generate diagram',
+          typePredicate: 'Decision / Predicate',
+          typeLoop: 'Loop Condition',
+          typeIo: 'Input / Output',
+          typeProcess: 'Process / Statement',
+          typeReturn: 'Return / Exit',
+          typeEnd: 'End Node',
+          typeSwitch: 'Switch Branch',
+          reportTitle: 'CodeFlow Studio — Complete Analysis Report',
+        }
+      };
+
+      /* =========================================================================
+       * 2. SAMPLE CODE PRESETS
+       * ========================================================================= */
+      const PRESETS = {
+        pythonNested: {
+          lang: 'python',
+          code: `x = 10
+if x > 10:
+    print("more than 10")
+    if x > 20:
+        print("more than 20 too")
+else:
+    print("Not even 10")
+print("the end")`
+        },
+        cWhileGrade: {
+          lang: 'c',
+          code: `#include <stdio.h>
+
+int main() {
+    int score, count = 0;
+    scanf("%d", &score);
+    while (count < 3) {
+        if (score >= 80) {
+            printf("Grade A\\n");
+        } else if (score >= 50) {
+            printf("Pass\\n");
+        } else {
+            printf("Fail\\n");
+        }
+        count++;
+    }
+    printf("Done\\n");
+    return 0;
+}`
+        },
+        javaForMax: {
+          lang: 'java',
+          code: `import java.util.Scanner;
+
+public class MaxFinder {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int maxVal = 0;
+        for (int i = 1; i <= n; i++) {
+            int val = sc.nextInt();
+            if (val > maxVal) {
+                maxVal = val;
+            }
+        }
+        System.out.println("Max = " + maxVal);
+    }
+}`
+        },
+        cppSwitch: {
+          lang: 'cpp',
+          code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int choice, num;
+    cin >> choice >> num;
+    switch (choice) {
+        case 1:
+            if (num % 2 == 0) {
+                cout << "Even";
+            } else {
+                cout << "Odd";
+            }
+            break;
+        case 2:
+            cout << num * num;
+            break;
+        default:
+            cout << "Invalid";
+    }
+    cout << "Finished";
+    return 0;
+}`
+        }
+      };
+
+      /* =========================================================================
+       * 3. GLOBAL APPLICATION STATE
+       * ========================================================================= */
+      const state = {
+        uiLang: 'bn',
+        activeTab: 'cfg',
+        analysis: null,
+        cfgLayout: null,
+        flowLayout: null,
+        viewState: {
+          cfg: { scale: 1, tx: 0, ty: 0 },
+          flowchart: { scale: 1, tx: 0, ty: 0 }
+        }
+      };
+
+      function t(key, vars = {}) {
+        let str = (I18N[state.uiLang] && I18N[state.uiLang][key]) || I18N.en[key] || key;
+        for (const [k, v] of Object.entries(vars)) {
+          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+        }
+        return str;
+      }
+
+      /* =========================================================================
+       * 4. UTILITY FUNCTIONS (HTML Escape, Toast, Clipboard)
+       * ========================================================================= */
+      function escHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+          info: 'bg-slate-900 text-white dark:bg-slate-800 border-slate-700',
+          success: 'bg-emerald-600 text-white border-emerald-500',
+          error: 'bg-rose-600 text-white border-rose-500'
+        };
+        toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg border transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.remove('opacity-0', 'translate-y-2');
+        });
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => toast.remove(), 300);
+        }, 2800);
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast(t('toastCopied'), 'success');
+            return;
+          }
+        } catch (err) {
+          console.error('Copy fallback failed:', err);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(t('toastCopied'), 'success'))
+            .catch(() => showToast('Copy failed', 'error'));
+        }
+      }
+
+      function triggerDownload(blobOrUrl, filename) {
+        const a = document.createElement('a');
+        let revoke = false;
+        if (blobOrUrl instanceof Blob) {
+          a.href = URL.createObjectURL(blobOrUrl);
+          revoke = true;
+        } else {
+          a.href = blobOrUrl;
+        }
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        if (revoke) {
+          setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        }
+      }
+
+      /* =========================================================================
+       * 5. LANGUAGE DETECTION & COMMENT STRIPPING
+       * ========================================================================= */
+      function detectLanguage(code) {
+        const scores = { python: 0, c: 0, cpp: 0, java: 0, javascript: 0 };
+        if (/^\s*#include\s*<(iostream|vector|string|algorithm|bits\/)/m.test(code) || /\b(cout|cin|std::|using\s+namespace)\b/.test(code)) scores.cpp += 6;
+        if (/^\s*#include\s*<(stdio|stdlib|string|math)\.h>/m.test(code) || /\b(printf|scanf)\s*\(/.test(code)) scores.c += 5;
+        if (/\b(public\s+class|System\.out\.print|public\s+static\s+void\s+main|Scanner\s+)/.test(code)) scores.java += 7;
+        if (/\b(console\.log|function\s+\w+|const\s+\w+\s*=|let\s+\w+\s*=|=>|===)\b/.test(code)) scores.javascript += 5;
+        if (/\b(def\s+\w+\s*\(|elif\b|print\s*\(|input\s*\()/.test(code)) scores.python += 5;
+        if (/^\s*(if|elif|else|while|for|def)\b.*:\s*(#.*)?$/m.test(code)) scores.python += 4;
+        if (/[{}]/.test(code)) {
+          scores.c += 1; scores.cpp += 1; scores.java += 1; scores.javascript += 1;
+        } else {
+          scores.python += 2;
+        }
+
+        let best = 'python', max = -1;
+        for (const [lang, s] of Object.entries(scores)) {
+          if (s > max) { max = s; best = lang; }
+        }
+        return best;
+      }
+
+      /**
+       * Strips comments while strictly preserving original line numbers and string literals.
+       */
+      function stripComments(code, lang) {
+        const isPy = lang === 'python';
+        let out = '';
+        let i = 0;
+        const n = code.length;
+        while (i < n) {
+          const ch = code[i];
+          const next = code[i + 1];
+
+          // Python triple quotes
+          if (isPy && (code.startsWith('"""', i) || code.startsWith("'''", i))) {
+            const q = code.slice(i, i + 3);
+            out += q;
+            i += 3;
+            while (i < n && !code.startsWith(q, i)) {
+              if (code[i] === '\\' && i + 1 < n) { out += code[i] + code[i + 1]; i += 2; }
+              else { out += code[i++]; }
+            }
+            if (i < n) { out += q; i += 3; }
+            continue;
+          }
+
+          // Regular string literals
+          if (ch === '"' || ch === "'" || (!isPy && ch === '`')) {
+            const q = ch;
+            out += ch;
+            i++;
+            while (i < n && code[i] !== q) {
+              if (code[i] === '\\' && i + 1 < n) { out += code[i] + code[i + 1]; i += 2; }
+              else { out += code[i++]; }
+            }
+            if (i < n) { out += code[i++]; }
+            continue;
+          }
+
+          // Python line comment
+          if (isPy && ch === '#') {
+            while (i < n && code[i] !== '\n') i++;
+            continue;
+          }
+
+          // C-family single-line comment
+          if (!isPy && ch === '/' && next === '/') {
+            while (i < n && code[i] !== '\n') i++;
+            continue;
+          }
+
+          // C-family block comment (preserve newlines)
+          if (!isPy && ch === '/' && next === '*') {
+            i += 2;
+            while (i < n && !(code[i] === '*' && code[i + 1] === '/')) {
+              if (code[i] === '\n') out += '\n';
+              i++;
+            }
+            if (i < n) i += 2;
+            continue;
+          }
+
+          out += ch;
+          i++;
+        }
+        return out;
+      }
+
+      /**
+       * Classifies a simple statement as IO, Return, or Process for Flowchart shapes.
+       */
+      function classifyStatement(code) {
+        const s = code.trim();
+        if (/^(return\b|sys\.exit|exit\s*\()/i.test(s)) return 'return';
+        if (/\b(print|printf|scanf|fprintf|fscanf|puts|gets|fgets|cout|cin|getline|input|System\.out|System\.in|Scanner|\.nextInt|\.nextLine|\.nextDouble|\.nextFloat|\.next\(|console\.log|prompt|document\.write)\b/.test(s)) {
+          return 'io';
+        }
+        return 'process';
+      }
+
+      /* =========================================================================
+       * 6. PYTHON INDENTATION-BASED PARSER
+       * ========================================================================= */
+      function parsePython(cleanCode) {
+        const rawLines = cleanCode.split(/\r?\n/);
+        const logicalLines = [];
+
+        // Build logical lines handling multi-line parentheses and skipping imports/empty lines
+        let i = 0;
+        while (i < rawLines.length) {
+          const lineNo = i + 1;
+          const raw = rawLines[i].replace(/\t/g, '    ');
+          const trimmed = raw.trim();
+          if (!trimmed) { i++; continue; }
+
+          const indent = raw.search(/\S/);
+          let combined = trimmed;
+          let depth = countBracketDelta(combined);
+
+          while ((depth > 0 || combined.endsWith('\\')) && i + 1 < rawLines.length) {
+            if (combined.endsWith('\\')) combined = combined.slice(0, -1).trim();
+            i++;
+            const nextTrim = rawLines[i].trim();
+            combined += ' ' + nextTrim;
+            depth += countBracketDelta(nextTrim);
+          }
+
+          // Skip import boilerplate
+          if (/^(import\s+|from\s+\S+\s+import\s+)/.test(combined)) {
+            i++;
+            continue;
+          }
+
+          logicalLines.push({ indent, text: combined, line: lineNo });
+          i++;
+        }
+
+        function countBracketDelta(str) {
+          let d = 0, inStr = null;
+          for (let k = 0; k < str.length; k++) {
+            const c = str[k];
+            if (inStr) {
+              if (c === '\\') k++;
+              else if (c === inStr) inStr = null;
+            } else {
+              if (c === '"' || c === "'") inStr = c;
+              else if (c === '(' || c === '[' || c === '{') d++;
+              else if (c === ')' || c === ']' || c === '}') d--;
+            }
+          }
+          return d;
+        }
+
+        function parseBlock(startIdx, minIndent) {
+          const stmts = [];
+          let idx = startIdx;
+
+          while (idx < logicalLines.length) {
+            const cur = logicalLines[idx];
+            if (cur.indent < minIndent) break;
+
+            const txt = cur.text;
+
+            // Unwrap def / class headers cleanly
+            if (/^(async\s+)?(def|class)\s+/.test(txt) && txt.endsWith(':')) {
+              idx++;
+              if (idx < logicalLines.length && logicalLines[idx].indent > cur.indent) {
+                const sub = parseBlock(idx, logicalLines[idx].indent);
+                stmts.push(...sub.stmts);
+                idx = sub.nextIdx;
+              }
+              continue;
+            }
+
+            // Skip decorator lines
+            if (txt.startsWith('@')) {
+              idx++;
+              continue;
+            }
+
+            // IF / ELIF / ELSE
+            const ifMatch = txt.match(/^if\s+(.+?)\s*:(.*)$/);
+            if (ifMatch) {
+              const cond = ifMatch[1].trim();
+              const inlineStmt = ifMatch[2].trim();
+              const node = { type: 'if', cond, line: cur.line, thenBody: [], elifs: [], elseBody: [] };
+              idx++;
+
+              if (inlineStmt) {
+                node.thenBody.push(makeSimpleStmt(inlineStmt, cur.line));
+              } else if (idx < logicalLines.length && logicalLines[idx].indent > cur.indent) {
+                const sub = parseBlock(idx, logicalLines[idx].indent);
+                node.thenBody = sub.stmts;
+                idx = sub.nextIdx;
+              }
+
+              // Match chained elif at same indent
+              while (idx < logicalLines.length && logicalLines[idx].indent === cur.indent) {
+                const elifMatch = logicalLines[idx].text.match(/^elif\s+(.+?)\s*:(.*)$/);
+                if (!elifMatch) break;
+                const eLine = logicalLines[idx].line;
+                const eCond = elifMatch[1].trim();
+                const eInline = elifMatch[2].trim();
+                const eBody = [];
+                idx++;
+                if (eInline) {
+                  eBody.push(makeSimpleStmt(eInline, eLine));
+                } else if (idx < logicalLines.length && logicalLines[idx].indent > cur.indent) {
+                  const sub = parseBlock(idx, logicalLines[idx].indent);
+                  eBody.push(...sub.stmts);
+                  idx = sub.nextIdx;
+                }
+                node.elifs.push({ cond: eCond, line: eLine, body: eBody });
+              }
+
+              // Match else at same indent
+              if (idx < logicalLines.length && logicalLines[idx].indent === cur.indent) {
+                const elseMatch = logicalLines[idx].text.match(/^else\s*:(.*)$/);
+                if (elseMatch) {
+                  const eLine = logicalLines[idx].line;
+                  const eInline = elseMatch[1].trim();
+                  idx++;
+                  if (eInline) {
+                    node.elseBody.push(makeSimpleStmt(eInline, eLine));
+                  } else if (idx < logicalLines.length && logicalLines[idx].indent > cur.indent) {
+                    const sub = parseBlock(idx, logicalLines[idx].indent);
+                    node.elseBody = sub.stmts;
+                    idx = sub.nextIdx;
+                  }
+                }
+              }
+
+              stmts.push(node);
+              continue;
+            }
+
+            // WHILE loop
+            const whileMatch = txt.match(/^while\s+(.+?)\s*:(.*)$/);
+            if (whileMatch) {
+              const cond = whileMatch[1].trim();
+              const inlineStmt = whileMatch[2].trim();
+              const node = { type: 'while', cond, line: cur.line, body: [] };
+              idx++;
+              if (inlineStmt) {
+                node.body.push(makeSimpleStmt(inlineStmt, cur.line));
+              } else if (idx < logicalLines.length && logicalLines[idx].indent > cur.indent) {
+                const sub = parseBlock(idx, logicalLines[idx].indent);
+                node.body = sub.stmts;
+                idx = sub.nextIdx;
+              }
+              stmts.push(node);
+              continue;
+            }
+
+            // FOR loop
+            const forMatch = txt.match(/^for\s+(.+?)\s*:(.*)$/);
+            if (forMatch) {
+              const cond = forMatch[1].trim();
+              const inlineStmt = forMatch[2].trim();
+              const node = { type: 'for', cond, line: cur.line, body: [] };
+              idx++;
+              if (inlineStmt) {
+                node.body.push(makeSimpleStmt(inlineStmt, cur.line));
+              } else if (idx < logicalLines.length && logicalLines[idx].indent > cur.indent) {
+                const sub = parseBlock(idx, logicalLines[idx].indent);
+                node.body = sub.stmts;
+                idx = sub.nextIdx;
+              }
+              stmts.push(node);
+              continue;
+            }
+
+            // TRY / EXCEPT / FINALLY
+            if (/^try\s*:$/.test(txt)) {
+              const node = { type: 'try', line: cur.line, body: [], catches: [], finallyBody: [] };
+              idx++;
+              if (idx < logicalLines.length && logicalLines[idx].indent > cur.indent) {
+                const sub = parseBlock(idx, logicalLines[idx].indent);
+                node.body = sub.stmts;
+                idx = sub.nextIdx;
+              }
+              while (idx < logicalLines.length && logicalLines[idx].indent === cur.indent && /^except\b.*:$/.test(logicalLines[idx].text)) {
+                const cLine = logicalLines[idx].line;
+                const cLabel = logicalLines[idx].text.replace(/:$/, '').trim();
+                idx++;
+                let cBody = [];
+                if (idx < logicalLines.length && logicalLines[idx].indent > cur.indent) {
+                  const sub = parseBlock(idx, logicalLines[idx].indent);
+                  cBody = sub.stmts;
+                  idx = sub.nextIdx;
+                }
+                node.catches.push({ label: cLabel, line: cLine, body: cBody });
+              }
+              if (idx < logicalLines.length && logicalLines[idx].indent === cur.indent && /^finally\s*:$/.test(logicalLines[idx].text)) {
+                idx++;
+                if (idx < logicalLines.length && logicalLines[idx].indent > cur.indent) {
+                  const sub = parseBlock(idx, logicalLines[idx].indent);
+                  node.finallyBody = sub.stmts;
+                  idx = sub.nextIdx;
+                }
+              }
+              stmts.push(node);
+              continue;
+            }
+
+            // Unmatched elif/else at unexpected indent -> stop current block
+            if (/^(elif\b|else\s*:|except\b|finally\s*:)/.test(txt)) {
+              break;
+            }
+
+            // Simple statement
+            if (txt !== 'pass') {
+              stmts.push(makeSimpleStmt(txt, cur.line));
+            }
+            idx++;
+          }
+
+          return { stmts, nextIdx: idx };
+        }
+
+        function makeSimpleStmt(txt, line) {
+          if (/^break\b/.test(txt)) return { type: 'break', code: txt, line };
+          if (/^continue\b/.test(txt)) return { type: 'continue', code: txt, line };
+          return { type: 'stmt', code: txt, line, kind: classifyStatement(txt) };
+        }
+
+        if (!logicalLines.length) return [];
+        return parseBlock(0, logicalLines[0].indent).stmts;
+      }
+
+      /* =========================================================================
+       * 7. C / C++ / JAVA / JAVASCRIPT BRACE-BASED PARSER
+       * ========================================================================= */
+      function parseCLike(cleanCode) {
+        // Pre-clean preprocessor lines while keeping newlines so line numbers stay exact
+        const preprocessed = cleanCode
+          .split(/\r?\n/)
+          .map(line => {
+            const tr = line.trim();
+            if (/^#(include|define|pragma|ifdef|ifndef|endif|undef)\b/.test(tr)) return '';
+            if (/^(using\s+namespace|package\s+|import\s+)/.test(tr)) return '';
+            return line;
+          })
+          .join('\n');
+
+        // Tokenize into structural tokens: { } ; (balanced-paren) words/expressions
+        const tokens = [];
+        let i = 0, line = 1;
+        const n = preprocessed.length;
+
+        function skipWS() {
+          while (i < n && /\s/.test(preprocessed[i])) {
+            if (preprocessed[i] === '\n') line++;
+            i++;
+          }
+        }
+
+        function readBalancedParen() {
+          const startLine = line;
+          let content = '';
+          let depth = 0;
+          if (preprocessed[i] !== '(') return { text: '', line: startLine };
+          i++; depth = 1;
+          while (i < n && depth > 0) {
+            const c = preprocessed[i];
+            if (c === '"' || c === "'" || c === '`') {
+              const q = c;
+              content += c; i++;
+              while (i < n && preprocessed[i] !== q) {
+                if (preprocessed[i] === '\n') line++;
+                if (preprocessed[i] === '\\' && i + 1 < n) { content += preprocessed[i] + preprocessed[i + 1]; i += 2; }
+                else { content += preprocessed[i++]; }
+              }
+              if (i < n) { content += preprocessed[i++]; }
+              continue;
+            }
+            if (c === '\n') line++;
+            if (c === '(') depth++;
+            else if (c === ')') { depth--; if (depth === 0) { i++; break; } }
+            content += c;
+            i++;
+          }
+          return { text: content.replace(/\s+/g, ' ').trim(), line: startLine };
+        }
+
+        // Recursive statement parser directly over preprocessed string
+        function parseStmtList(stopAtBrace) {
+          const stmts = [];
+          while (i < n) {
+            skipWS();
+            if (i >= n) break;
+            if (stopAtBrace && preprocessed[i] === '}') {
+              i++;
+              break;
+            }
+            if (preprocessed[i] === ';') {
+              i++;
+              continue;
+            }
+            const stmt = parseSingleStmt();
+            if (stmt) {
+              if (Array.isArray(stmt)) stmts.push(...stmt);
+              else stmts.push(stmt);
+            }
+          }
+          return stmts;
+        }
+
+        function peekKeyword() {
+          skipWS();
+          const m = preprocessed.slice(i).match(/^([A-Za-z_]\w*)\b/);
+          return m ? m[1] : null;
+        }
+
+        function parseBodyOrSingle() {
+          skipWS();
+          if (i < n && preprocessed[i] === '{') {
+            i++;
+            return parseStmtList(true);
+          }
+          const single = parseSingleStmt();
+          if (!single) return [];
+          return Array.isArray(single) ? single : [single];
+        }
+
+        function parseSingleStmt() {
+          skipWS();
+          if (i >= n) return null;
+          if (preprocessed[i] === '{') {
+            i++;
+            return parseStmtList(true);
+          }
+
+          const startLine = line;
+          const kw = peekKeyword();
+
+          // IF / ELSE IF / ELSE
+          if (kw === 'if') {
+            i += 2;
+            skipWS();
+            const condObj = readBalancedParen();
+            const thenBody = parseBodyOrSingle();
+            const node = { type: 'if', cond: condObj.text, line: startLine, thenBody, elifs: [], elseBody: [] };
+
+            while (true) {
+              const savedI = i, savedLine = line;
+              skipWS();
+              if (peekKeyword() === 'else') {
+                i += 4;
+                skipWS();
+                if (peekKeyword() === 'if') {
+                  const elifLine = line;
+                  i += 2;
+                  skipWS();
+                  const eCond = readBalancedParen();
+                  const eBody = parseBodyOrSingle();
+                  node.elifs.push({ cond: eCond.text, line: elifLine, body: eBody });
+                  continue;
+                } else {
+                  node.elseBody = parseBodyOrSingle();
+                  break;
+                }
+              } else {
+                i = savedI; line = savedLine;
+                break;
+              }
+            }
+            return node;
+          }
+
+          // WHILE
+          if (kw === 'while') {
+            i += 5;
+            skipWS();
+            const condObj = readBalancedParen();
+            const body = parseBodyOrSingle();
+            return { type: 'while', cond: condObj.text, line: startLine, body };
+          }
+
+          // FOR
+          if (kw === 'for') {
+            i += 3;
+            skipWS();
+            const condObj = readBalancedParen();
+            const body = parseBodyOrSingle();
+            return { type: 'for', cond: condObj.text, line: startLine, body };
+          }
+
+          // DO ... WHILE
+          if (kw === 'do') {
+            i += 2;
+            const body = parseBodyOrSingle();
+            skipWS();
+            let cond = 'true';
+            if (peekKeyword() === 'while') {
+              i += 5;
+              skipWS();
+              cond = readBalancedParen().text;
+              skipWS();
+              if (preprocessed[i] === ';') i++;
+            }
+            return { type: 'do_while', cond, line: startLine, body };
+          }
+
+          // SWITCH
+          if (kw === 'switch') {
+            i += 6;
+            skipWS();
+            const exprObj = readBalancedParen();
+            skipWS();
+            const cases = [];
+            let defaultCase = null;
+            if (preprocessed[i] === '{') {
+              i++;
+              let currentCase = null;
+              while (i < n) {
+                skipWS();
+                if (i >= n || preprocessed[i] === '}') { if (preprocessed[i] === '}') i++; break; }
+                const ck = peekKeyword();
+                if (ck === 'case') {
+                  const cLine = line;
+                  i += 4;
+                  let lbl = '';
+                  while (i < n && preprocessed[i] !== ':') {
+                    if (preprocessed[i] === '\n') line++;
+                    lbl += preprocessed[i++];
+                  }
+                  if (preprocessed[i] === ':') i++;
+                  currentCase = { label: lbl.trim(), line: cLine, body: [], hasBreak: false };
+                  cases.push(currentCase);
+                  continue;
+                }
+                if (ck === 'default') {
+                  const dLine = line;
+                  i += 7;
+                  while (i < n && preprocessed[i] !== ':') {
+                    if (preprocessed[i] === '\n') line++;
+                    i++;
+                  }
+                  if (preprocessed[i] === ':') i++;
+                  defaultCase = { line: dLine, body: [], hasBreak: false };
+                  currentCase = defaultCase;
+                  continue;
+                }
+                const st = parseSingleStmt();
+                if (st && currentCase) {
+                  const list = Array.isArray(st) ? st : [st];
+                  for (const item of list) {
+                    if (item.type === 'break') {
+                      currentCase.hasBreak = true;
+                    } else {
+                      currentCase.body.push(item);
+                    }
+                  }
+                }
+              }
+            }
+            return { type: 'switch', expr: exprObj.text, line: startLine, cases, defaultCase };
+          }
+
+          // TRY / CATCH / FINALLY
+          if (kw === 'try') {
+            i += 3;
+            const body = parseBodyOrSingle();
+            const catches = [];
+            let finallyBody = [];
+            while (true) {
+              skipWS();
+              if (peekKeyword() === 'catch') {
+                const cLine = line;
+                i += 5;
+                skipWS();
+                const param = preprocessed[i] === '(' ? readBalancedParen().text : '';
+                const cBody = parseBodyOrSingle();
+                catches.push({ label: `catch (${param})`, line: cLine, body: cBody });
+              } else if (peekKeyword() === 'finally') {
+                i += 7;
+                finallyBody = parseBodyOrSingle();
+                break;
+              } else break;
+            }
+            return { type: 'try', line: startLine, body, catches, finallyBody };
+          }
+
+          // Otherwise: read until ';' or '{' or '}'
+          let buf = '';
+          let parenDepth = 0;
+          while (i < n) {
+            const c = preprocessed[i];
+            if (c === '"' || c === "'" || c === '`') {
+              const q = c;
+              buf += c; i++;
+              while (i < n && preprocessed[i] !== q) {
+                if (preprocessed[i] === '\n') line++;
+                if (preprocessed[i] === '\\' && i + 1 < n) { buf += preprocessed[i] + preprocessed[i + 1]; i += 2; }
+                else { buf += preprocessed[i++]; }
+              }
+              if (i < n) { buf += preprocessed[i++]; }
+              continue;
+            }
+            if (c === '(') parenDepth++;
+            else if (c === ')' && parenDepth > 0) parenDepth--;
+
+            if (parenDepth === 0 && (c === ';' || c === '{' || c === '}')) {
+              if (c === ';') {
+                i++;
+                break;
+              }
+              if (c === '{') {
+                // This is a class/struct/function header (e.g., public class X {, int main() {)
+                // Unwrap its block body cleanly!
+                i++;
+                const inner = parseStmtList(true);
+                return inner;
+              }
+              if (c === '}') {
+                break;
+              }
+            }
+            if (c === '\n') line++;
+            buf += c;
+            i++;
+          }
+
+          const codeText = buf.replace(/\s+/g, ' ').trim();
+          if (!codeText) return null;
+          if (/^break\b/.test(codeText)) return { type: 'break', code: codeText, line: startLine };
+          if (/^continue\b/.test(codeText)) return { type: 'continue', code: codeText, line: startLine };
+          return { type: 'stmt', code: codeText, line: startLine, kind: classifyStatement(codeText) };
+        }
+
+        return parseStmtList(false);
+      }
+
+      /* =========================================================================
+       * 8. AST TO CONTROL FLOW GRAPH (CFG) COMPILER
+       * ========================================================================= */
+      function splitCompoundCondition(condStr) {
+        // Tokenize top-level && / || / and / or (respecting parentheses)
+        const parts = [];
+        const ops = [];
+        let buf = '';
+        let depth = 0, inStr = null;
+        let i = 0;
+        const s = condStr.trim();
+
+        while (i < s.length) {
+          const c = s[i];
+          if (inStr) {
+            buf += c;
+            if (c === '\\' && i + 1 < s.length) { buf += s[++i]; }
+            else if (c === inStr) inStr = null;
+            i++;
+            continue;
+          }
+          if (c === '"' || c === "'") { inStr = c; buf += c; i++; continue; }
+          if (c === '(') depth++;
+          else if (c === ')') depth = Math.max(0, depth - 1);
+
+          if (depth === 0) {
+            if (s.startsWith('&&', i)) {
+              parts.push(buf.trim()); ops.push('AND'); buf = ''; i += 2; continue;
+            }
+            if (s.startsWith('||', i)) {
+              parts.push(buf.trim()); ops.push('OR'); buf = ''; i += 2; continue;
+            }
+            const andM = s.slice(i).match(/^\band\b/);
+            if (andM && (i === 0 || /\s|\)/.test(s[i - 1]))) {
+              parts.push(buf.trim()); ops.push('AND'); buf = ''; i += 3; continue;
+            }
+            const orM = s.slice(i).match(/^\bor\b/);
+            if (orM && (i === 0 || /\s|\)/.test(s[i - 1]))) {
+              parts.push(buf.trim()); ops.push('OR'); buf = ''; i += 2; continue;
+            }
+          }
+          buf += c;
+          i++;
+        }
+        if (buf.trim()) parts.push(buf.trim());
+        return { parts: parts.filter(Boolean), ops };
+      }
+
+      function buildCFG(ast, options = { splitCompound: false }) {
+        const nodes = [];
+        const edges = [];
+        let nextId = 1;
+        const returnExits = [];
+
+        function addNode(code, line, type, displayLabel) {
+          const node = {
+            id: nextId++,
+            code: code.trim(),
+            line: line || 0,
+            type, // 'process' | 'io' | 'predicate' | 'loop' | 'return' | 'switch' | 'end'
+            label: displayLabel || code.trim()
+          };
+          nodes.push(node);
+          return node;
+        }
+
+        function addEdge(from, to, label = '', isBackEdge = false) {
+          edges.push({ from, to, label, isBackEdge });
+        }
+
+        function connectExits(exits, targetId, forceBackEdge = false) {
+          for (const ex of exits) {
+            const isBack = forceBackEdge || ex.isBackEdge || false;
+            const lbl = ex.label || (forceBackEdge ? 'Loop' : '');
+            addEdge(ex.from, targetId, lbl, isBack);
+          }
+        }
+
+        /**
+         * Creates condition node(s), optionally splitting && / || / and / or.
+         * Returns { entryId, trueExits, falseExits }
+         */
+        function buildCondition(prefix, condText, line, nodeType) {
+          if (!options.splitCompound) {
+            const fullLabel = prefix ? `${prefix} ${condText}` : condText;
+            const n = addNode(fullLabel, line, nodeType, fullLabel);
+            n.rawCond = condText;
+            return {
+              entryId: n.id,
+              trueExits: [{ from: n.id, label: 'True' }],
+              falseExits: [{ from: n.id, label: 'False' }]
+            };
+          }
+
+          const { parts, ops } = splitCompoundCondition(condText);
+          if (parts.length <= 1) {
+            const fullLabel = prefix ? `${prefix} ${condText}` : condText;
+            const n = addNode(fullLabel, line, nodeType, fullLabel);
+            n.rawCond = condText;
+            return {
+              entryId: n.id,
+              trueExits: [{ from: n.id, label: 'True' }],
+              falseExits: [{ from: n.id, label: 'False' }]
+            };
+          }
+
+          const condNodes = parts.map((p, idx) => {
+            const lbl = idx === 0 && prefix ? `${prefix} ${p}` : p;
+            const n = addNode(lbl, line, nodeType, lbl);
+            n.rawCond = p;
+            return n;
+          });
+
+          const trueExits = [];
+          const falseExits = [];
+
+          for (let k = 0; k < condNodes.length; k++) {
+            const cur = condNodes[k];
+            const op = ops[k]; // operator connecting cur to next
+            if (k < condNodes.length - 1) {
+              const next = condNodes[k + 1];
+              if (op === 'AND') {
+                addEdge(cur.id, next.id, 'True', false);
+                falseExits.push({ from: cur.id, label: 'False' });
+              } else {
+                // OR
+                trueExits.push({ from: cur.id, label: 'True' });
+                addEdge(cur.id, next.id, 'False', false);
+              }
+            } else {
+              trueExits.push({ from: cur.id, label: 'True' });
+              falseExits.push({ from: cur.id, label: 'False' });
+            }
+          }
+
+          return {
+            entryId: condNodes[0].id,
+            trueExits,
+            falseExits
+          };
+        }
+
+        function compileList(stmts, incomingExits, loopCtx) {
+          let openExits = [...incomingExits];
+
+          for (const st of stmts) {
+            if (!openExits.length && st.type !== 'end') {
+              // Unreachable dead code after return/break/continue -> skip to keep CFG connected
+              continue;
+            }
+
+            if (st.type === 'stmt') {
+              const nodeType = st.kind === 'return' ? 'return' : (st.kind === 'io' ? 'io' : 'process');
+              const n = addNode(st.code, st.line, nodeType);
+              connectExits(openExits, n.id);
+              if (nodeType === 'return') {
+                returnExits.push({ from: n.id, label: '' });
+                openExits = [];
+              } else {
+                openExits = [{ from: n.id, label: '' }];
+              }
+            } else if (st.type === 'break') {
+              if (loopCtx) {
+                loopCtx.breakExits.push(...openExits);
+                openExits = [];
+              } else {
+                const n = addNode(st.code, st.line, 'process');
+                connectExits(openExits, n.id);
+                openExits = [{ from: n.id, label: '' }];
+              }
+            } else if (st.type === 'continue') {
+              if (loopCtx) {
+                if (loopCtx.continueTarget !== null) {
+                  connectExits(openExits, loopCtx.continueTarget, true);
+                } else {
+                  loopCtx.continueExits.push(...openExits);
+                }
+                openExits = [];
+              }
+            } else if (st.type === 'if') {
+              const cond = buildCondition('if', st.cond, st.line, 'predicate');
+              connectExits(openExits, cond.entryId);
+
+              const mergedExits = [];
+              // Then branch
+              const thenExits = compileList(st.thenBody, cond.trueExits, loopCtx);
+              mergedExits.push(...thenExits);
+
+              // Chained elif branches
+              let pendingFalse = cond.falseExits;
+              for (const el of st.elifs) {
+                const eCond = buildCondition('else if', el.cond, el.line, 'predicate');
+                connectExits(pendingFalse, eCond.entryId);
+                const eThenExits = compileList(el.body, eCond.trueExits, loopCtx);
+                mergedExits.push(...eThenExits);
+                pendingFalse = eCond.falseExits;
+              }
+
+              // Else branch
+              if (st.elseBody && st.elseBody.length > 0) {
+                const elseExits = compileList(st.elseBody, pendingFalse, loopCtx);
+                mergedExits.push(...elseExits);
+              } else {
+                mergedExits.push(...pendingFalse);
+              }
+
+              openExits = mergedExits;
+            } else if (st.type === 'while' || st.type === 'for') {
+              const prefix = st.type === 'while' ? 'while' : 'for';
+              const cond = buildCondition(prefix, st.cond, st.line, 'loop');
+              connectExits(openExits, cond.entryId);
+
+              const innerLoopCtx = {
+                continueTarget: cond.entryId,
+                breakExits: [],
+                continueExits: []
+              };
+
+              const bodyExits = compileList(st.body, cond.trueExits, innerLoopCtx);
+              // Loop back-edges from body back to loop header
+              connectExits(bodyExits, cond.entryId, true);
+
+              openExits = [...cond.falseExits, ...innerLoopCtx.breakExits];
+            } else if (st.type === 'do_while') {
+              const innerLoopCtx = {
+                continueTarget: null,
+                breakExits: [],
+                continueExits: []
+              };
+
+              const beforeCount = nodes.length;
+              const bodyExits = compileList(st.body, openExits, innerLoopCtx);
+              const bodyEntryId = nodes.length > beforeCount ? nodes[beforeCount].id : null;
+
+              const cond = buildCondition('while', st.cond, st.line, 'loop');
+              connectExits([...bodyExits, ...innerLoopCtx.continueExits], cond.entryId);
+
+              if (bodyEntryId !== null) {
+                for (const te of cond.trueExits) {
+                  addEdge(te.from, bodyEntryId, 'True', true);
+                }
+              }
+              openExits = [...cond.falseExits, ...innerLoopCtx.breakExits];
+            } else if (st.type === 'switch') {
+              const swNode = addNode(`switch (${st.expr})`, st.line, 'switch', `switch (${st.expr})`);
+              swNode.rawCond = st.expr;
+              connectExits(openExits, swNode.id);
+
+              const switchExits = [];
+              let fallthrough = [];
+
+              for (const c of st.cases) {
+                const entry = [{ from: swNode.id, label: `case ${c.label}` }, ...fallthrough];
+                const cExits = compileList(c.body, entry, loopCtx);
+                if (c.hasBreak) {
+                  switchExits.push(...cExits);
+                  fallthrough = [];
+                } else {
+                  fallthrough = cExits;
+                }
+              }
+
+              if (st.defaultCase) {
+                const dEntry = [{ from: swNode.id, label: 'default' }, ...fallthrough];
+                const dExits = compileList(st.defaultCase.body, dEntry, loopCtx);
+                switchExits.push(...dExits);
+              } else {
+                switchExits.push({ from: swNode.id, label: 'default' }, ...fallthrough);
+              }
+
+              openExits = switchExits;
+            } else if (st.type === 'try') {
+              const tryExits = compileList(st.body, openExits, loopCtx);
+              let merged = [...tryExits];
+              if (st.catches.length > 0 && nodes.length > 0) {
+                // Connect exception branch from try start/end to catch handlers
+                const anchorId = tryExits.length ? tryExits[0].from : nodes[nodes.length - 1].id;
+                for (const c of st.catches) {
+                  const cExits = compileList(c.body, [{ from: anchorId, label: 'Exception' }], loopCtx);
+                  merged.push(...cExits);
+                }
+              }
+              if (st.finallyBody && st.finallyBody.length > 0) {
+                merged = compileList(st.finallyBody, merged, loopCtx);
+              }
+              openExits = merged;
+            }
+          }
+
+          return openExits;
+        }
+
+        const finalOpenExits = compileList(ast, [], null);
+        const allTerminalExits = [...finalOpenExits, ...returnExits];
+
+        // Ensure CFG has a single clean exit node so V(G) = E - N + 2 is always exact.
+        // If there's only 1 unlabeled terminal exit (e.g., print("the end") or final return),
+        // it is ALREADY the single sink — no extra dummy End node needed!
+        let sinkId = null;
+        const uniqueFroms = [...new Set(allTerminalExits.map(e => e.from))];
+        const hasLabeledTerminal = allTerminalExits.some(e => e.label && e.label.length > 0);
+
+        if (nodes.length > 0) {
+          if (uniqueFroms.length === 1 && !hasLabeledTerminal) {
+            sinkId = uniqueFroms[0];
+          } else {
+            const endNode = addNode('End', 0, 'end', 'End');
+            connectExits(allTerminalExits, endNode.id);
+            sinkId = endNode.id;
+          }
+        }
+
+        return {
+          nodes,
+          edges,
+          startId: nodes.length ? nodes[0].id : null,
+          sinkId
+        };
+      }
+
+      /* =========================================================================
+       * 9. COMPLEXITY METRICS, BASIS PATHS & HEURISTIC TEST CASE GENERATOR
+       * ========================================================================= */
+      function computeComplexity(cfg) {
+        const N = cfg.nodes.length;
+        const E = cfg.edges.length;
+        if (N === 0) {
+          return { N: 0, E: 0, P: 0, vg: 0, bounded: 0, unbounded: 0, R: 0, predicateNodeIds: [], outDegree: {} };
+        }
+
+        const outDegree = {};
+        for (const node of cfg.nodes) outDegree[node.id] = 0;
+        for (const edge of cfg.edges) outDegree[edge.from] = (outDegree[edge.from] || 0) + 1;
+
+        let P = 0;
+        const predicateNodeIds = [];
+        for (const node of cfg.nodes) {
+          const deg = outDegree[node.id] || 0;
+          if (deg >= 2) {
+            P += (deg - 1);
+            predicateNodeIds.push(node.id);
+          }
+        }
+
+        const vg = E - N + 2;
+        const R = vg;
+        const unbounded = 1;
+        const bounded = Math.max(0, R - 1);
+
+        return { N, E, P, vg, bounded, unbounded, R, predicateNodeIds, outDegree };
+      }
+
+      /**
+       * Computes exactly V(G) linearly independent execution paths (McCabe Basis Set)
+       * and derives heuristic sample inputs & expected outcomes for each path.
+       */
+      function generateBasisPathsAndTests(cfg, metrics) {
+        if (!cfg.nodes.length || !cfg.startId || !cfg.sinkId) return [];
+
+        const nodeMap = new Map(cfg.nodes.map(n => [n.id, n]));
+        const adj = new Map(cfg.nodes.map(n => [n.id, []]));
+        cfg.edges.forEach((e, idx) => {
+          adj.get(e.from).push({ ...e, idx });
+        });
+
+        // Shortest path in terms of edges from src -> dst (optionally preferring covered edges)
+        function findPath(src, dst, preferredEdges = null, avoidBackEdges = true) {
+          if (src === dst) return { nodeIds: [src], edgeIdxs: [] };
+          const queue = [{ id: src, nodeIds: [src], edgeIdxs: [], cost: 0 }];
+          const bestVisited = new Map([[src, 0]]);
+
+          let bestResult = null;
+          while (queue.length) {
+            queue.sort((a, b) => a.cost - b.cost);
+            const cur = queue.shift();
+            if (cur.id === dst) {
+              bestResult = { nodeIds: cur.nodeIds, edgeIdxs: cur.edgeIdxs };
+              break;
+            }
+            const outEdges = adj.get(cur.id) || [];
+            for (const e of outEdges) {
+              if (avoidBackEdges && e.isBackEdge) continue;
+              if (cur.nodeIds.includes(e.to)) continue;
+              const stepCost = (preferredEdges && preferredEdges.has(e.idx)) ? 1 : 1.5;
+              const nextCost = cur.cost + stepCost;
+              if (!bestVisited.has(e.to) || nextCost < bestVisited.get(e.to)) {
+                bestVisited.set(e.to, nextCost);
+                queue.push({
+                  id: e.to,
+                  nodeIds: [...cur.nodeIds, e.to],
+                  edgeIdxs: [...cur.edgeIdxs, e.idx],
+                  cost: nextCost
+                });
+              }
+            }
+          }
+          // Fallback allowing back-edges if strictly needed
+          if (!bestResult && avoidBackEdges) {
+            return findPath(src, dst, preferredEdges, false);
+          }
+          return bestResult;
+        }
+
+        // Build baseline path (preferring False/shortest or primary True path cleanly)
+        const paths = [];
+        const coveredEdges = new Set();
+        const pathKeys = new Set();
+
+        function recordPath(nodeIds, edgeIdxs) {
+          const key = nodeIds.join('->');
+          if (pathKeys.has(key)) return false;
+          pathKeys.add(key);
+          edgeIdxs.forEach(idx => coveredEdges.add(idx));
+          paths.push({ nodeIds, edgeIdxs });
+          return true;
+        }
+
+        // Baseline: simple path from start to sink
+        const base = findPath(cfg.startId, cfg.sinkId, null, true);
+        if (base) recordPath(base.nodeIds, base.edgeIdxs);
+
+        // Iteratively cover every remaining uncovered edge to guarantee linear independence
+        const targetCount = Math.max(1, metrics.vg);
+        let guard = 0;
+        while (paths.length < targetCount && guard < cfg.edges.length * 3) {
+          guard++;
+          // Pick an uncovered edge (prioritize non-back-edges first, then back-edges)
+          let candidateIdx = -1;
+          for (let idx = 0; idx < cfg.edges.length; idx++) {
+            if (!coveredEdges.has(idx) && !cfg.edges[idx].isBackEdge) {
+              candidateIdx = idx;
+              break;
+            }
+          }
+          if (candidateIdx === -1) {
+            for (let idx = 0; idx < cfg.edges.length; idx++) {
+              if (!coveredEdges.has(idx)) {
+                candidateIdx = idx;
+                break;
+              }
+            }
+          }
+          if (candidateIdx === -1) break;
+
+          const edge = cfg.edges[candidateIdx];
+          const prefix = findPath(cfg.startId, edge.from, coveredEdges, true);
+          const suffix = findPath(edge.to, cfg.sinkId, coveredEdges, true);
+
+          if (prefix && suffix) {
+            const fullNodes = [...prefix.nodeIds, ...suffix.nodeIds];
+            const fullEdges = [...prefix.edgeIdxs, candidateIdx, ...suffix.edgeIdxs];
+            if (!recordPath(fullNodes, fullEdges)) {
+              coveredEdges.add(candidateIdx);
+            }
+          } else {
+            coveredEdges.add(candidateIdx);
+          }
+        }
+
+        // Convert each path into a detailed test case object
+        return paths.map((p, idx) => {
+          const decisions = [];
+          const constraints = [];
+          const outputs = [];
+
+          for (let k = 0; k < p.edgeIdxs.length; k++) {
+            const e = cfg.edges[p.edgeIdxs[k]];
+            const fromNode = nodeMap.get(e.from);
+            if (!fromNode) continue;
+
+            if (e.label && (fromNode.type === 'predicate' || fromNode.type === 'loop' || fromNode.type === 'switch')) {
+              const condClean = fromNode.rawCond || fromNode.code.replace(/^(if|else if|while|for|switch)\s*/i, '');
+              decisions.push({
+                nodeId: fromNode.id,
+                cond: condClean,
+                branch: e.label,
+                type: fromNode.type
+              });
+              constraints.push({ cond: condClean, branch: e.label, type: fromNode.type });
+            }
+          }
+
+          const seenOutput = new Set();
+          for (const nid of p.nodeIds) {
+            const n = nodeMap.get(nid);
+            if (!n) continue;
+            if (n.type === 'io' && /\b(print|printf|puts|cout|System\.out|console\.log)\b/.test(n.code)) {
+              const extracted = extractOutputText(n.code);
+              if (!seenOutput.has(extracted)) {
+                seenOutput.add(extracted);
+                outputs.push(extracted);
+              }
+            } else if (n.type === 'return') {
+              if (!seenOutput.has(n.code)) {
+                seenOutput.add(n.code);
+                outputs.push(n.code);
+              }
+            }
+          }
+
+          return {
+            id: `TC-${idx + 1}`,
+            pathNum: idx + 1,
+            nodeIds: p.nodeIds,
+            sequenceStr: p.nodeIds.join(' → '),
+            decisions,
+            sampleInput: deriveSampleInputs(constraints),
+            expectedOutput: outputs.length ? outputs : [t('noOutput')]
+          };
+        });
+      }
+
+      function extractOutputText(code) {
+        // Pull string literal inside print/printf/cout/System.out for cleaner expected output display
+        const strMatches = [...code.matchAll(/(["'])(?:(?=(\\?))\2.)*?\1/g)].map(m => m[0].slice(1, -1).replace(/\\n/g, '').trim()).filter(Boolean);
+        if (strMatches.length) {
+          return strMatches.join(' ');
+        }
+        return code;
+      }
+
+      /**
+       * Heuristically solves simple relational & switch constraints along an execution path
+       * to produce concrete, meaningful sample test inputs!
+       */
+      function deriveSampleInputs(constraints) {
+        if (!constraints.length) return '—';
+
+        const vars = new Map(); // varName -> { min, minInc, max, maxInc, eq, neq: Set, parity, notes: [] }
+        const getVar = (name) => {
+          if (!vars.has(name)) {
+            vars.set(name, { min: -Infinity, minInc: true, max: Infinity, maxInc: true, eq: null, neq: new Set(), parity: null, notes: [] });
+          }
+          return vars.get(name);
+        };
+
+        const invertOp = { '>': '<=', '>=': '<', '<': '>=', '<=': '>', '==': '!=', '===': '!=', '!=': '==', '!==': '==' };
+
+        for (const c of constraints) {
+          const branch = c.branch;
+
+          // Switch case handling
+          if (c.type === 'switch') {
+            const vName = c.cond.replace(/[()]/g, '').trim();
+            if (/^[A-Za-z_]\w*$/.test(vName)) {
+              const st = getVar(vName);
+              const caseM = branch.match(/^case\s+(.+)$/);
+              if (caseM) {
+                const val = caseM[1].trim();
+                st.eq = isNaN(Number(val)) ? val : Number(val);
+              } else if (branch === 'default') {
+                st.notes.push(`${vName} = other (e.g., 99)`);
+              }
+            }
+            continue;
+          }
+
+          if (branch !== 'True' && branch !== 'False') continue;
+
+          // Handle for-loop condition: extract middle clause from `init; cond; step`
+          let expr = c.cond.replace(/^\(|\)$/g, '').trim();
+          if (expr.includes(';')) {
+            const semi = expr.split(';');
+            if (semi.length >= 2) expr = semi[1].trim();
+          }
+
+          // Parity check: var % 2 == 0 or var % 2 != 0
+          const modM = expr.match(/^([A-Za-z_]\w*)\s*%\s*2\s*(==|!=|===|!==)\s*([01])$/);
+          if (modM) {
+            const v = getVar(modM[1]);
+            const op = branch === 'False' ? invertOp[modM[2]] : modM[2];
+            const rem = Number(modM[3]);
+            const isEven = (op.startsWith('==') && rem === 0) || (op.startsWith('!=') && rem === 1);
+            v.parity = isEven ? 'even' : 'odd';
+            continue;
+          }
+
+          // Numeric relational check: var OP number
+          const relM = expr.match(/^([A-Za-z_]\w*)\s*(>=|<=|===|!==|==|!=|>|<)\s*(-?\d+(?:\.\d+)?)$/);
+          if (relM) {
+            const vName = relM[1];
+            let op = relM[2];
+            const num = Number(relM[3]);
+            if (branch === 'False') op = invertOp[op] || op;
+            const st = getVar(vName);
+
+            if (op === '>') {
+              if (num > st.min || (num === st.min && st.minInc)) { st.min = num; st.minInc = false; }
+            } else if (op === '>=') {
+              if (num > st.min) { st.min = num; st.minInc = true; }
+            } else if (op === '<') {
+              if (num < st.max || (num === st.max && st.maxInc)) { st.max = num; st.maxInc = false; }
+            } else if (op === '<=') {
+              if (num < st.max) { st.max = num; st.maxInc = true; }
+            } else if (op === '==' || op === '===') {
+              st.eq = num;
+            } else if (op === '!=' || op === '!==') {
+              st.neq.add(num);
+            }
+            continue;
+          }
+
+          // Variable-to-variable relational check: a > b
+          const varRelM = expr.match(/^([A-Za-z_]\w*)\s*(>=|<=|==|!=|>|<)\s*([A-Za-z_]\w*)$/);
+          if (varRelM) {
+            const lhs = varRelM[1], rhs = varRelM[3];
+            let op = varRelM[2];
+            if (branch === 'False') op = invertOp[op] || op;
+            const st = getVar(lhs);
+            st.notes.push(`${lhs} ${op} ${rhs}`);
+            continue;
+          }
+
+          // Generic fallback
+          const st = getVar('_cond');
+          st.notes.push(`${expr} → ${branch}`);
+        }
+
+        const results = [];
+        for (const [name, st] of vars.entries()) {
+          if (name === '_cond') {
+            results.push(...st.notes);
+            continue;
+          }
+          if (st.eq !== null) {
+            results.push(`${name} = ${st.eq}`);
+            continue;
+          }
+          if (st.min !== -Infinity || st.max !== Infinity) {
+            const lo = st.min !== -Infinity ? (st.minInc ? st.min : st.min + 1) : null;
+            const hi = st.max !== Infinity ? (st.maxInc ? st.max : st.max - 1) : null;
+            let chosen;
+            if (lo !== null && hi !== null) {
+              chosen = lo <= hi ? Math.floor((lo + hi) / 2) : lo;
+            } else if (lo !== null) {
+              chosen = lo + (st.minInc ? 0 : 4);
+            } else {
+              chosen = hi;
+            }
+            if (st.parity === 'even' && chosen % 2 !== 0) chosen += 1;
+            if (st.parity === 'odd' && chosen % 2 === 0) chosen += 1;
+            while (st.neq.has(chosen)) chosen += 1;
+            results.push(`${name} = ${chosen}`);
+            continue;
+          }
+          if (st.parity) {
+            results.push(`${name} = ${st.parity === 'even' ? 4 : 5} (${st.parity})`);
+            continue;
+          }
+          if (st.neq.size > 0) {
+            let val = 1;
+            while (st.neq.has(val)) val++;
+            results.push(`${name} = ${val}`);
+            continue;
+          }
+          if (st.notes.length) {
+            results.push([...new Set(st.notes)].join(', '));
+          }
+        }
+
+        return results.length ? results.join(', ') : '—';
+      }
+
+      /* =========================================================================
+       * 10. CUSTOM HIERARCHICAL SVG LAYOUT ENGINE (CFG & FLOWCHART)
+       * ========================================================================= */
+      function buildFlowchartGraph(cfg) {
+        if (!cfg.nodes.length) return { nodes: [], edges: [], startId: null };
+
+        const fNodes = [];
+        const fEdges = [];
+
+        // Add standard Oval Start node
+        fNodes.push({ id: 0, code: 'Start', line: 0, type: 'start', label: 'Start' });
+
+        // Copy all non-end CFG nodes (or convert end node)
+        let hasEndNode = false;
+        for (const n of cfg.nodes) {
+          if (n.type === 'end') {
+            hasEndNode = true;
+            fNodes.push({ ...n, type: 'end', label: 'End' });
+          } else {
+            fNodes.push({ ...n });
+          }
+        }
+
+        // Edge from Start -> first CFG node
+        fEdges.push({ from: 0, to: cfg.startId, label: '', isBackEdge: false });
+
+        // Copy CFG edges
+        for (const e of cfg.edges) {
+          fEdges.push({ ...e });
+        }
+
+        // If CFG sink is not already an End node, connect sink -> Oval End node
+        if (!hasEndNode && cfg.sinkId !== null) {
+          const endId = cfg.nodes.length + 1;
+          fNodes.push({ id: endId, code: 'End', line: 0, type: 'end', label: 'End' });
+          fEdges.push({ from: cfg.sinkId, to: endId, label: '', isBackEdge: false });
+        }
+
+        return { nodes: fNodes, edges: fEdges, startId: 0 };
+      }
+
+      function computeHierarchicalLayout(graph, mode) {
+        if (!graph.nodes.length) return { nodes: [], edges: [], width: 400, height: 300 };
+
+        const isFlow = mode === 'flowchart';
+        const nodeMap = new Map(graph.nodes.map(n => [n.id, n]));
+
+        // 1. Identify back-edges via DFS so forward layering is a pure DAG
+        const adjAll = new Map(graph.nodes.map(n => [n.id, []]));
+        graph.edges.forEach((e, idx) => adjAll.get(e.from)?.push({ ...e, idx }));
+
+        const visited = new Set();
+        const inStack = new Set();
+        const backEdgeSet = new Set();
+
+        function dfs(u) {
+          visited.add(u);
+          inStack.add(u);
+          for (const e of (adjAll.get(u) || [])) {
+            if (e.isBackEdge || inStack.has(e.to)) {
+              backEdgeSet.add(e.idx);
+            } else if (!visited.has(e.to)) {
+              dfs(e.to);
+            }
+          }
+          inStack.delete(u);
+        }
+        dfs(graph.startId);
+
+        // 2. Longest-path layer assignment on forward DAG
+        const layer = new Map();
+        graph.nodes.forEach(n => layer.set(n.id, 0));
+
+        const inDeg = new Map(graph.nodes.map(n => [n.id, 0]));
+        const fwdAdj = new Map(graph.nodes.map(n => [n.id, []]));
+        const fwdParents = new Map(graph.nodes.map(n => [n.id, []]));
+
+        graph.edges.forEach((e, idx) => {
+          if (backEdgeSet.has(idx)) return;
+          fwdAdj.get(e.from).push(e);
+          fwdParents.get(e.to).push(e);
+          inDeg.set(e.to, (inDeg.get(e.to) || 0) + 1);
+        });
+
+        const topoQueue = [];
+        for (const [id, deg] of inDeg.entries()) {
+          if (deg === 0) topoQueue.push(id);
+        }
+
+        const topoOrder = [];
+        while (topoQueue.length) {
+          const u = topoQueue.shift();
+          topoOrder.push(u);
+          for (const e of (fwdAdj.get(u) || [])) {
+            const cand = layer.get(u) + 1;
+            if (cand > layer.get(e.to)) layer.set(e.to, cand);
+            inDeg.set(e.to, inDeg.get(e.to) - 1);
+            if (inDeg.get(e.to) === 0) topoQueue.push(e.to);
+          }
+        }
+
+        // 3. Group nodes by layer and assign horizontal coordinates
+        const layers = [];
+        let maxLayer = 0;
+        for (const n of graph.nodes) {
+          const l = layer.get(n.id) || 0;
+          if (l > maxLayer) maxLayer = l;
+          if (!layers[l]) layers[l] = [];
+          layers[l].push(n);
+        }
+
+        // Node dimensions per mode
+        function getNodeSize(n) {
+          if (!isFlow) {
+            return { w: 46, h: 46, r: 23 };
+          }
+          if (n.type === 'start' || n.type === 'end') return { w: 120, h: 44 };
+          if (n.type === 'predicate' || n.type === 'loop' || n.type === 'switch') return { w: 196, h: 86 };
+          if (n.type === 'io') return { w: 204, h: 52 };
+          return { w: 190, h: 50 };
+        }
+
+        const xGap = isFlow ? 64 : 84;
+        const yGap = isFlow ? 56 : 52;
+        const pos = new Map();
+
+        // Assign X layer-by-layer using parent barycenters + True-left/False-right bias
+        let curY = 56;
+        for (let l = 0; l <= maxLayer; l++) {
+          const row = layers[l] || [];
+          if (!row.length) continue;
+
+          // Sort row by parent X average + branch preference
+          row.sort((a, b) => {
+            const score = (node) => {
+              const ps = fwdParents.get(node.id) || [];
+              if (!ps.length) return 0;
+              let sum = 0;
+              for (const pe of ps) {
+                const px = pos.has(pe.from) ? pos.get(pe.from).x : 0;
+                const bias = pe.label === 'True' ? -45 : (pe.label === 'False' ? 45 : 0);
+                sum += (px + bias);
+              }
+              return sum / ps.length;
+            };
+            return score(a) - score(b);
+          });
+
+          const rowHeight = Math.max(...row.map(n => getNodeSize(n).h));
+          const widths = row.map(n => getNodeSize(n).w);
+          const totalW = widths.reduce((acc, w) => acc + w, 0) + Math.max(0, row.length - 1) * xGap;
+
+          // Center row around average of parents if single node, else around 0
+          let centerOffset = 0;
+          if (row.length === 1) {
+            const ps = fwdParents.get(row[0].id) || [];
+            if (ps.length === 1 && pos.has(ps[0].from)) {
+              centerOffset = pos.get(ps[0].from).x;
+            }
+          }
+
+          let curX = centerOffset - totalW / 2;
+          row.forEach((n, idx) => {
+            const sz = getNodeSize(n);
+            pos.set(n.id, {
+              x: curX + sz.w / 2,
+              y: curY + rowHeight / 2,
+              w: sz.w,
+              h: sz.h,
+              r: sz.r || 0,
+              layer: l
+            });
+            curX += sz.w + xGap;
+          });
+
+          curY += rowHeight + yGap;
+        }
+
+        // Shift all coordinates to positive space with generous outer margin for loop arcs
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of pos.values()) {
+          minX = Math.min(minX, p.x - p.w / 2);
+          maxX = Math.max(maxX, p.x + p.w / 2);
+          minY = Math.min(minY, p.y - p.h / 2);
+          maxY = Math.max(maxY, p.y + p.h / 2);
+        }
+
+        const backCount = backEdgeSet.size;
+        const padLeft = 80 + Math.min(backCount, 4) * 34;
+        const padRight = 80 + Math.min(backCount, 4) * 24;
+        const padTop = 44;
+        const padBottom = 52;
+
+        const shiftX = padLeft - minX;
+        const shiftY = padTop - minY;
+
+        for (const p of pos.values()) {
+          p.x += shiftX;
+          p.y += shiftY;
+        }
+
+        const canvasW = Math.max(420, (maxX - minX) + padLeft + padRight);
+        const canvasH = Math.max(320, (maxY - minY) + padTop + padBottom);
+
+        const positionedNodes = graph.nodes.map(n => ({
+          ...n,
+          ...pos.get(n.id)
+        }));
+
+        const positionedEdges = graph.edges.map((e, idx) => ({
+          ...e,
+          idx,
+          isBackEdge: backEdgeSet.has(idx)
+        }));
+
+        return {
+          nodes: positionedNodes,
+          edges: positionedEdges,
+          posMap: pos,
+          width: Math.round(canvasW),
+          height: Math.round(canvasH),
+          minNodeX: minX + shiftX,
+          maxNodeX: maxX + shiftX
+        };
+      }
+
+      /* =========================================================================
+       * 11. SVG RENDERER (CFG & STANDARD FLOWCHART)
+       * ========================================================================= */
+      function truncateLabel(text, maxLen) {
+        if (!text) return '';
+        const clean = text.replace(/\s+/g, ' ').trim();
+        return clean.length > maxLen ? clean.slice(0, maxLen - 1) + '…' : clean;
+      }
+
+      function wrapTwoLines(text, maxChars) {
+        const clean = text.replace(/\s+/g, ' ').trim();
+        if (clean.length <= maxChars) return [clean];
+        const mid = clean.lastIndexOf(' ', maxChars);
+        if (mid > 4) {
+          return [clean.slice(0, mid), truncateLabel(clean.slice(mid + 1), maxChars)];
+        }
+        return [clean.slice(0, maxChars), truncateLabel(clean.slice(maxChars), maxChars)];
+      }
+
+      function getEdgeColor(label, isBack, isDark) {
+        if (isBack && label !== 'True' && label !== 'False') return '#f59e0b';
+        if (label === 'True') return '#10b981';
+        if (label === 'False') return '#f43f5e';
+        if (label && label.startsWith('case')) return '#6366f1';
+        return isDark ? '#94a3b8' : '#475569';
+      }
+
+      function renderDiagramSVG(svgEl, layout, mode, forceLight = false) {
+        const isFlow = mode === 'flowchart';
+        const isDark = !forceLight && document.documentElement.classList.contains('dark');
+
+        if (!layout || !layout.nodes.length) {
+          svgEl.innerHTML = `<g><text x="50%" y="50%" text-anchor="middle" fill="${isDark ? '#64748b' : '#94a3b8'}" font-size="14" font-family="Noto Sans Bengali, Inter, sans-serif">${escHtml(t('emptyDiagram'))}</text></g>`;
+          return;
+        }
+
+        const bgFill = isDark ? '#0f172a' : '#ffffff';
+        const textMain = isDark ? '#f1f5f9' : '#0f172a';
+        const nodeBg = isDark ? '#1e293b' : '#ffffff';
+        const predBg = isDark ? '#312e81' : '#eef2ff';
+        const predStroke = isDark ? '#818cf8' : '#4f46e5';
+        const loopBg = isDark ? '#451a03' : '#fffbeb';
+        const loopStroke = '#f59e0b';
+        const ioBg = isDark ? '#0c4a6e' : '#f0f9ff';
+        const ioStroke = '#0ea5e9';
+        const startEndBg = isDark ? '#064e3b' : '#ecfdf5';
+        const startEndStroke = '#10b981';
+        const normStroke = isDark ? '#64748b' : '#334155';
+
+        const markerPrefix = `${mode}-${forceLight ? 'exp' : 'live'}`;
+        const colors = {
+          default: isDark ? '#94a3b8' : '#475569',
+          true: '#10b981',
+          false: '#f43f5e',
+          loop: '#f59e0b',
+          case: '#6366f1'
+        };
+
+        let defs = '<defs>';
+        for (const [key, col] of Object.entries(colors)) {
+          defs += `<marker id="${markerPrefix}-arr-${key}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="${col}"></path>
+          </marker>`;
+        }
+        defs += `<filter id="${markerPrefix}-shadow" x="-15%" y="-15%" width="130%" height="140%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="${isDark ? '0.35' : '0.09'}" />
+        </filter></defs>`;
+
+        // Count parallel edges between same (from, to) pair to separate curves
+        const pairCounts = new Map();
+        const pairSeen = new Map();
+        for (const e of layout.edges) {
+          const k = `${e.from}->${e.to}`;
+          pairCounts.set(k, (pairCounts.get(k) || 0) + 1);
+        }
+
+        let edgesSvg = '';
+        let labelsSvg = '';
+        let backLane = 0;
+
+        for (const e of layout.edges) {
+          const u = layout.posMap.get(e.from);
+          const v = layout.posMap.get(e.to);
+          if (!u || !v) continue;
+
+          const col = getEdgeColor(e.label, e.isBackEdge, isDark);
+          let mkKey = 'default';
+          if (e.isBackEdge && e.label !== 'True' && e.label !== 'False') mkKey = 'loop';
+          else if (e.label === 'True') mkKey = 'true';
+          else if (e.label === 'False') mkKey = 'false';
+          else if (e.label && e.label.startsWith('case')) mkKey = 'case';
+
+          const pairKey = `${e.from}->${e.to}`;
+          const totalSame = pairCounts.get(pairKey) || 1;
+          const curIdx = pairSeen.get(pairKey) || 0;
+          pairSeen.set(pairKey, curIdx + 1);
+          const parallelOffset = totalSame > 1 ? (curIdx - (totalSame - 1) / 2) * 34 : 0;
+
+          let pathD = '';
+          let labelX = 0, labelY = 0;
+
+          if (e.isBackEdge) {
+            // Route loop back-edges cleanly along the outer left margin
+            const laneOffset = 46 + backLane * 30;
+            backLane++;
+            const outerX = Math.max(24, layout.minNodeX - laneOffset);
+            const sx = u.x - u.w / 2;
+            const sy = u.y;
+            const tx = v.x - v.w / 2 - 2;
+            const ty = v.y;
+            pathD = `M ${sx} ${sy} C ${outerX} ${sy}, ${outerX} ${ty}, ${tx} ${ty}`;
+            labelX = outerX + 4;
+            labelY = (sy + ty) / 2;
+          } else {
+            // Forward downward edge
+            let sx = u.x;
+            let sy = u.y + u.h / 2;
+            let tx = v.x;
+            let ty = v.y - v.h / 2 - 2;
+
+            // For Flowchart diamonds, exit True from left/bottom and False from right if branching horizontally
+            if (isFlow && (u.w > 150) && Math.abs(u.x - v.x) > 40) {
+              if (v.x < u.x) { sx = u.x - u.w / 2 + 12; sy = u.y + 8; }
+              else { sx = u.x + u.w / 2 - 12; sy = u.y + 8; }
+            } else if (!isFlow && Math.abs(u.x - v.x) > 10) {
+              // Exit cleanly from circle perimeter towards target
+              const dx = v.x - u.x, dy = v.y - u.y;
+              const dist = Math.hypot(dx, dy) || 1;
+              sx = u.x + (dx / dist) * u.r;
+              sy = u.y + (dy / dist) * u.r;
+              tx = v.x - (dx / dist) * (v.r + 3);
+              ty = v.y - (dy / dist) * (v.r + 3);
+            }
+
+            const layerSpan = v.layer - u.layer;
+
+            // Check if straight line collides with any intermediate node
+            let deflectX = parallelOffset;
+            if (layerSpan > 1 && Math.abs(deflectX) < 1) {
+              let hitsMiddle = false;
+              for (const midNode of layout.nodes) {
+                if (midNode.id === e.from || midNode.id === e.to) continue;
+                if (midNode.layer > u.layer && midNode.layer < v.layer) {
+                  const tRatio = (midNode.y - sy) / ((ty - sy) || 1);
+                  const lineXAtMid = sx + (tx - sx) * tRatio;
+                  if (Math.abs(lineXAtMid - midNode.x) < (midNode.w / 2 + 26)) {
+                    hitsMiddle = true;
+                    break;
+                  }
+                }
+              }
+              if (hitsMiddle) {
+                deflectX = (tx >= sx ? 1 : -1) * (isFlow ? 135 : 72);
+              }
+            }
+
+            if (Math.abs(sx - tx) < 2 && Math.abs(deflectX) < 1) {
+              pathD = `M ${sx} ${sy} L ${tx} ${ty}`;
+              labelX = sx + 24;
+              labelY = (sy + ty) / 2;
+            } else {
+              const midY = (sy + ty) / 2;
+              const c1x = sx + deflectX;
+              const c1y = sy + (ty - sy) * 0.42;
+              const c2x = tx + deflectX;
+              const c2y = sy + (ty - sy) * 0.58;
+              pathD = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
+
+              // Cubic Bezier point at t = 0.42 for clean label placement
+              const bt = 0.42, omt = 1 - bt;
+              labelX = omt*omt*omt*sx + 3*omt*omt*bt*c1x + 3*omt*bt*bt*c2x + bt*bt*bt*tx;
+              labelY = omt*omt*omt*sy + 3*omt*omt*bt*c1y + 3*omt*bt*bt*c2y + bt*bt*bt*ty;
+            }
+          }
+
+          edgesSvg += `<path d="${pathD}" fill="none" stroke="${col}" stroke-width="${e.isBackEdge ? 2 : 1.9}" ${e.isBackEdge ? 'stroke-dasharray="6 4"' : ''} marker-end="url(#${markerPrefix}-arr-${mkKey})" />`;
+
+          if (e.label) {
+            const lblText = truncateLabel(e.label, 14);
+            const pillW = Math.max(38, lblText.length * 6.8 + 14);
+            const pillBg = e.label === 'True' ? (isDark ? '#064e3b' : '#ecfdf5')
+              : e.label === 'False' ? (isDark ? '#4c0519' : '#fff1f2')
+              : e.isBackEdge ? (isDark ? '#451a03' : '#fffbeb')
+              : (isDark ? '#1e293b' : '#f1f5f9');
+
+            labelsSvg += `<g transform="translate(${labelX}, ${labelY})">
+              <rect x="${-pillW / 2}" y="-10" width="${pillW}" height="20" rx="10" fill="${pillBg}" stroke="${col}" stroke-width="1.2" />
+              <text x="0" y="3.5" text-anchor="middle" font-size="10.5" font-weight="600" font-family="Inter, Noto Sans Bengali, sans-serif" fill="${col}">${escHtml(lblText)}</text>
+            </g>`;
+          }
+        }
+
+        // Render Nodes
+        let nodesSvg = '';
+        for (const n of layout.nodes) {
+          const dataAttrs = `data-node-id="${n.id}" data-node-line="${n.line}" data-node-type="${n.type}" data-node-code="${escHtml(n.code)}"`;
+
+          if (!isFlow) {
+            // CFG Circular Numbered Node
+            let fill = nodeBg, stroke = normStroke;
+            if (n.type === 'predicate' || n.type === 'switch') { fill = predBg; stroke = predStroke; }
+            else if (n.type === 'loop') { fill = loopBg; stroke = loopStroke; }
+            else if (n.type === 'end') { fill = startEndBg; stroke = startEndStroke; }
+
+            const displayNum = n.type === 'end' ? 'End' : String(n.id);
+            nodesSvg += `<g class="svg-node cursor-pointer" ${dataAttrs} filter="url(#${markerPrefix}-shadow)">
+              <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />
+              <text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle" font-size="${n.type === 'end' ? 12 : 14}" font-weight="700" font-family="JetBrains Mono, Inter, sans-serif" fill="${textMain}">${escHtml(displayNum)}</text>
+            </g>`;
+          } else {
+            // Standard Flowchart Geometric Shapes
+            const hw = n.w / 2, hh = n.h / 2;
+            const lines = wrapTwoLines(n.label, n.type === 'predicate' || n.type === 'loop' ? 20 : 24);
+            const textSvg = lines.length === 1
+              ? `<text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-size="11.5" font-weight="600" font-family="JetBrains Mono, Noto Sans Bengali, sans-serif" fill="${textMain}">${escHtml(lines[0])}</text>`
+              : `<text x="${n.x}" y="${n.y - 3}" text-anchor="middle" font-size="11" font-weight="600" font-family="JetBrains Mono, Noto Sans Bengali, sans-serif" fill="${textMain}">${escHtml(lines[0])}</text>
+                 <text x="${n.x}" y="${n.y + 12}" text-anchor="middle" font-size="11" font-weight="600" font-family="JetBrains Mono, Noto Sans Bengali, sans-serif" fill="${textMain}">${escHtml(lines[1])}</text>`;
+
+            let shapeSvg = '';
+            if (n.type === 'start' || n.type === 'end') {
+              // Oval / Stadium
+              shapeSvg = `<rect x="${n.x - hw}" y="${n.y - hh}" width="${n.w}" height="${n.h}" rx="${hh}" ry="${hh}" fill="${startEndBg}" stroke="${startEndStroke}" stroke-width="2.2" />`;
+            } else if (n.type === 'predicate' || n.type === 'loop' || n.type === 'switch') {
+              // Diamond
+              const pts = `${n.x},${n.y - hh} ${n.x + hw},${n.y} ${n.x},${n.y + hh} ${n.x - hw},${n.y}`;
+              shapeSvg = `<polygon points="${pts}" fill="${loopBg}" stroke="${loopStroke}" stroke-width="2.2" stroke-linejoin="round" />`;
+            } else if (n.type === 'io') {
+              // Parallelogram
+              const skew = 16;
+              const pts = `${n.x - hw + skew},${n.y - hh} ${n.x + hw},${n.y - hh} ${n.x + hw - skew},${n.y + hh} ${n.x - hw},${n.y + hh}`;
+              shapeSvg = `<polygon points="${pts}" fill="${ioBg}" stroke="${ioStroke}" stroke-width="2.2" stroke-linejoin="round" />`;
+            } else {
+              // Process Rectangle
+              shapeSvg = `<rect x="${n.x - hw}" y="${n.y - hh}" width="${n.w}" height="${n.h}" rx="8" fill="${nodeBg}" stroke="${predStroke}" stroke-width="2" />`;
+            }
+
+            nodesSvg += `<g class="svg-node cursor-pointer" ${dataAttrs} filter="url(#${markerPrefix}-shadow)">
+              ${shapeSvg}
+              ${textSvg}
+            </g>`;
+          }
+        }
+
+        const bgRect = forceLight ? `<rect x="0" y="0" width="${layout.width}" height="${layout.height}" fill="${bgFill}" />` : '';
+
+        if (forceLight) {
+          // Standalone SVG string for export & print
+          return `<svg xmlns="http://www.w3.org/2000/svg" width="${layout.width}" height="${layout.height}" viewBox="0 0 ${layout.width} ${layout.height}">
+            ${defs}${bgRect}<g>${edgesSvg}${labelsSvg}${nodesSvg}</g>
+          </svg>`;
+        }
+
+        // Live interactive SVG with zoom/pan group
+        svgEl.setAttribute('viewBox', `0 0 ${layout.width} ${layout.height}`);
+        svgEl.innerHTML = `${defs}<g id="${mode}-pan-group">${edgesSvg}${labelsSvg}${nodesSvg}</g>`;
+        fitDiagram(mode);
+        bindNodeTooltips(svgEl);
+      }
+
+      /* =========================================================================
+       * 12. INTERACTIVE ZOOM & PAN CONTROLLER
+       * ========================================================================= */
+      function applyTransform(mode) {
+        const g = document.getElementById(`${mode}-pan-group`);
+        if (!g) return;
+        const vs = state.viewState[mode];
+        g.setAttribute('transform', `translate(${vs.tx}, ${vs.ty}) scale(${vs.scale})`);
+      }
+
+      function fitDiagram(mode) {
+        state.viewState[mode] = { scale: 1, tx: 0, ty: 0 };
+        applyTransform(mode);
+      }
+
+      function zoomDiagram(mode, factor) {
+        const vs = state.viewState[mode];
+        const layout = mode === 'cfg' ? state.cfgLayout : state.flowLayout;
+        if (!layout) return;
+        const nextScale = Math.max(0.3, Math.min(3.2, vs.scale * factor));
+        const cx = layout.width / 2;
+        const cy = layout.height / 2;
+        vs.tx = cx - (cx - vs.tx) * (nextScale / vs.scale);
+        vs.ty = cy - (cy - vs.ty) * (nextScale / vs.scale);
+        vs.scale = nextScale;
+        applyTransform(mode);
+      }
+
+      function initPanZoom(viewportId, mode) {
+        const vp = document.getElementById(viewportId);
+        let dragging = false, startX = 0, startY = 0, origTx = 0, origTy = 0;
+
+        vp.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.12 : 0.89;
+          zoomDiagram(mode, factor);
+        }, { passive: false });
+
+        vp.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          origTx = state.viewState[mode].tx;
+          origTy = state.viewState[mode].ty;
+          vp.setPointerCapture(e.pointerId);
+        });
+
+        vp.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const svg = vp.querySelector('svg');
+          const rect = svg.getBoundingClientRect();
+          const layout = mode === 'cfg' ? state.cfgLayout : state.flowLayout;
+          if (!layout || !rect.width) return;
+          const ratio = Math.max(layout.width / rect.width, layout.height / rect.height);
+          state.viewState[mode].tx = origTx + (e.clientX - startX) * ratio;
+          state.viewState[mode].ty = origTy + (e.clientY - startY) * ratio;
+          applyTransform(mode);
+        });
+
+        vp.addEventListener('pointerup', (e) => {
+          dragging = false;
+          try { vp.releasePointerCapture(e.pointerId); } catch (_) {}
+        });
+        vp.addEventListener('pointercancel', () => { dragging = false; });
+      }
+
+      function bindNodeTooltips(svgEl) {
+        const tooltip = document.getElementById('node-tooltip');
+        const tTitle = document.getElementById('tooltip-title');
+        const tLine = document.getElementById('tooltip-line');
+        const tCode = document.getElementById('tooltip-code');
+
+        svgEl.querySelectorAll('.svg-node').forEach(nodeEl => {
+          nodeEl.addEventListener('mouseenter', (e) => {
+            const id = nodeEl.getAttribute('data-node-id');
+            const line = nodeEl.getAttribute('data-node-line');
+            const code = nodeEl.getAttribute('data-node-code');
+            const type = nodeEl.getAttribute('data-node-type');
+            if (type === 'start') return;
+
+            tTitle.textContent = type === 'end' ? 'End Node' : `Node #${id} (${getTypeLabel(type)})`;
+            tLine.textContent = line && line !== '0' ? `Line ${line}` : 'Implicit';
+            tCode.textContent = code;
+            tooltip.classList.remove('hidden');
+            positionTooltip(e);
+          });
+          nodeEl.addEventListener('mousemove', positionTooltip);
+          nodeEl.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+        });
+
+        function positionTooltip(e) {
+          const pad = 14;
+          let x = e.clientX + pad;
+          let y = e.clientY + pad;
+          const rect = tooltip.getBoundingClientRect();
+          if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+          if (y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+          tooltip.style.left = `${x}px`;
+          tooltip.style.top = `${y}px`;
+        }
+      }
+
+      /* =========================================================================
+       * 13. COMPLEXITY & TEST CASES DASHBOARD RENDERERS
+       * ========================================================================= */
+      function getTypeLabel(type) {
+        const map = {
+          predicate: t('typePredicate'),
+          loop: t('typeLoop'),
+          io: t('typeIo'),
+          process: t('typeProcess'),
+          return: t('typeReturn'),
+          end: t('typeEnd'),
+          switch: t('typeSwitch'),
+        };
+        return map[type] || type;
+      }
+
+      function getRiskInfo(vg) {
+        if (vg <= 10) return { label: t('riskSimple'), color: 'emerald', pct: Math.min(100, (vg / 10) * 35) };
+        if (vg <= 20) return { label: t('riskModerate'), color: 'amber', pct: 55 };
+        if (vg <= 50) return { label: t('riskHigh'), color: 'orange', pct: 80 };
+        return { label: t('riskVeryHigh'), color: 'rose', pct: 100 };
+      }
+
+      function renderComplexityDashboard(analysis) {
+        const container = document.getElementById('panel-complexity');
+        const m = analysis.metrics;
+        const risk = getRiskInfo(m.vg);
+
+        const riskBadgeClasses = {
+          emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+          amber: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+          orange: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800',
+          rose: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800'
+        };
+        const barColors = {
+          emerald: 'bg-emerald-500', amber: 'bg-amber-500', orange: 'bg-orange-500', rose: 'bg-rose-500'
+        };
+
+        const quickMetrics = document.getElementById('cfg-quick-metrics');
+        quickMetrics.innerHTML = `
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">N=${m.N}</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">E=${m.E}</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">P=${m.P}</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">R=${m.R}</span>
+          <span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/70 text-indigo-700 dark:text-indigo-300 font-bold">V(G)=${m.vg}</span>
+        `;
+
+        document.getElementById('badge-vg').textContent = m.vg;
+        document.getElementById('badge-tc').textContent = analysis.testCases.length;
+
+        const rowsHtml = analysis.cfg.nodes.map(n => {
+          const deg = m.outDegree[n.id] || 0;
+          const isPred = deg >= 2;
+          return `
+            <tr class="border-b border-slate-100 dark:border-slate-800/80 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="px-3.5 py-2.5 font-mono font-bold ${isPred ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-700 dark:text-slate-200'}">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs ${isPred ? 'bg-indigo-100 dark:bg-indigo-900/60' : 'bg-slate-100 dark:bg-slate-800'}">${n.type === 'end' ? 'E' : n.id}</span>
+              </td>
+              <td class="px-3.5 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">${n.line || '—'}</td>
+              <td class="px-3.5 py-2.5 font-mono text-xs text-slate-800 dark:text-slate-100 break-all">${escHtml(n.code)}</td>
+              <td class="px-3.5 py-2.5 text-xs">
+                <span class="inline-flex px-2 py-0.5 rounded-md font-medium ${isPred ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">
+                  ${escHtml(getTypeLabel(n.type))}
+                </span>
+              </td>
+              <td class="px-3.5 py-2.5 font-mono text-xs text-center text-slate-600 dark:text-slate-300">${deg}</td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <!-- Hero V(G) & Risk Level Card -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-50/90 via-white to-slate-50 dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900 border border-indigo-200/70 dark:border-indigo-900/60">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">${escHtml(t('vgTitle'))}</p>
+                <div class="flex items-baseline gap-3 mt-1">
+                  <span class="text-4xl font-bold font-mono text-slate-900 dark:text-white">${m.vg}</span>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${riskBadgeClasses[risk.color]}">${escHtml(risk.label)}</span>
+                </div>
+              </div>
+              <div class="w-full sm:w-48">
+                <div class="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full ${barColors[risk.color]} transition-all duration-500" style="width: ${risk.pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                  <span>1</span><span>10</span><span>20</span><span>50+</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 Core Metric Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${escHtml(t('nodes'))}</p>
+              <p class="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-0.5">${m.N}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${escHtml(t('edges'))}</p>
+              <p class="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-0.5">${m.E}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${escHtml(t('predicates'))}</p>
+              <p class="text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">${m.P}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${escHtml(t('boundedRegions'))}</p>
+              <p class="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-0.5">${m.bounded}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${escHtml(t('unboundedRegion'))}</p>
+              <p class="text-2xl font-bold font-mono text-slate-900 dark:text-white mt-0.5">${m.unbounded}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60">
+              <p class="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">${escHtml(t('regions'))}</p>
+              <p class="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-300 mt-0.5">${m.R}</p>
+            </div>
+          </div>
+
+          <!-- All 3 McCabe Formulas Worked Out Step-by-Step -->
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">${escHtml(t('formulasTitle'))}</h3>
+            </div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800/80 bg-white dark:bg-slate-900">
+              <div class="p-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escHtml(t('formulaEdgeNode'))}</p>
+                  <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">V(G) = E − N + 2</p>
+                </div>
+                <div class="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-3 py-1.5 rounded-lg">
+                  ${m.E} − ${m.N} + 2 = ${m.vg}
+                </div>
+              </div>
+
+              <div class="p-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escHtml(t('formulaPredicate'))}</p>
+                  <p class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+                    V(G) = P + 1 ${m.predicateNodeIds.length ? `(Nodes: ${m.predicateNodeIds.join(', ')})` : ''}
+                  </p>
+                </div>
+                <div class="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-3 py-1.5 rounded-lg">
+                  ${m.P} + 1 = ${m.P + 1}
+                </div>
+              </div>
+
+              <div class="p-4 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">${escHtml(t('formulaRegion'))}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escHtml(t('regionDetail', { b: m.bounded, r: m.R }))}</p>
+                </div>
+                <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1.5 rounded-lg">
+                  R = ${m.bounded} + 1 = ${m.R}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Node Mapping Table -->
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200/80 dark:border-slate-800">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">${escHtml(t('nodeMapTitle'))}</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50/60 dark:bg-slate-900 border-b border-slate-200/80 dark:border-slate-800">
+                    <th class="px-3.5 py-2.5">${escHtml(t('colNodeId'))}</th>
+                    <th class="px-3.5 py-2.5">${escHtml(t('colLine'))}</th>
+                    <th class="px-3.5 py-2.5">${escHtml(t('colCode'))}</th>
+                    <th class="px-3.5 py-2.5">${escHtml(t('colType'))}</th>
+                    <th class="px-3.5 py-2.5 text-center">${escHtml(t('colOutDeg'))}</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white dark:bg-slate-900">${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTestCases(analysis) {
+        const body = document.getElementById('testcases-body');
+        const summary = document.getElementById('tc-summary-text');
+        const tcs = analysis.testCases;
+        summary.textContent = t('tcSummary', { n: tcs.length });
+
+        const cardsHtml = tcs.map(tc => {
+          const decPills = tc.decisions.length
+            ? tc.decisions.map(d => {
+                const cls = d.branch === 'True'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
+                  : d.branch === 'False'
+                  ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800'
+                  : 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800';
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono border ${cls}">
+                  <span class="opacity-70">#${d.nodeId}</span> ${escHtml(truncateLabel(d.cond, 24))} → <strong>${escHtml(d.branch)}</strong>
+                </span>`;
+              }).join(' ')
+            : `<span class="text-xs text-slate-400 italic">${escHtml(t('noCondition'))}</span>`;
+
+          return `
+            <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-3 hover:border-indigo-300 dark:hover:border-indigo-700 transition">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-mono font-bold bg-indigo-600 text-white">${escHtml(tc.id)}</span>
+                  <span class="font-mono text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">${escHtml(tc.sequenceStr)}</span>
+                </div>
+                <span class="text-[11px] font-mono text-slate-400">${tc.nodeIds.length} nodes</span>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5">${decPills}</div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${escHtml(t('colSampleInput'))}</p>
+                  <p class="font-mono text-xs font-medium text-indigo-700 dark:text-indigo-300">${escHtml(tc.sampleInput)}</p>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700/70">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${escHtml(t('colExpected'))}</p>
+                  <p class="font-mono text-xs text-emerald-700 dark:text-emerald-300">${tc.expectedOutput.map(escHtml).join('<br/>')}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        body.innerHTML = cardsHtml;
+      }
+
+      /* =========================================================================
+       * 14. EXPORT ENGINE (PNG 3x, JPG 3x, SVG, CSV, MARKDOWN, FULL PDF)
+       * ========================================================================= */
+      function isWhiteBgExportChecked() {
+        const cb = document.querySelector('.export-white-bg');
+        return cb ? cb.checked : true;
+      }
+
+      function exportDiagram(mode, format) {
+        const layout = mode === 'cfg' ? state.cfgLayout : state.flowLayout;
+        if (!layout || !layout.nodes.length) {
+          showToast(t('toastEmpty'), 'error');
+          return;
+        }
+
+        const useWhiteBg = isWhiteBgExportChecked();
+        const svgStr = renderDiagramSVG(null, layout, mode, useWhiteBg);
+        const filenameBase = `codeflow-${mode}`;
+
+        if (format === 'svg') {
+          const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          triggerDownload(blob, `${filenameBase}.svg`);
+          showToast(t('toastExported', { fmt: 'SVG' }), 'success');
+          return;
+        }
+
+        // Rasterize to High-Resolution 3x Canvas for PNG / JPG
+        const scale = Math.min(3, Math.floor(4200 / Math.max(layout.width, layout.height, 1)) || 2);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(layout.width * scale);
+        canvas.height = Math.round(layout.height * scale);
+        const ctx = canvas.getContext('2d');
+
+        // Fill solid background (mandatory for JPG and crisp PNG)
+        const fillHex = useWhiteBg || !document.documentElement.classList.contains('dark') ? '#ffffff' : '#0f172a';
+        ctx.fillStyle = fillHex;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const img = new Image();
+        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+
+        img.onload = () => {
+          try {
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+            const dataUrl = canvas.toDataURL(mime, 0.95);
+            triggerDownload(dataUrl, `${filenameBase}.${format}`);
+            showToast(t('toastExported', { fmt: format.toUpperCase() }), 'success');
+          } catch (err) {
+            console.error('Export canvas failed:', err);
+            showToast('Export error', 'error');
+          }
+        };
+        img.onerror = () => showToast('SVG rasterization failed', 'error');
+        img.src = svgDataUrl;
+      }
+
+      function buildMarkdownReport(analysis) {
+        const m = analysis.metrics;
+        const lines = [];
+        lines.push(`# CodeFlow Studio — Analysis Report`);
+        lines.push(`- **Language:** ${analysis.lang.toUpperCase()}`);
+        lines.push(`- **Nodes (N):** ${m.N} | **Edges (E):** ${m.E} | **Predicate Nodes (P):** ${m.P} | **Regions (R):** ${m.R}`);
+        lines.push(`- **Cyclomatic Complexity V(G):** **${m.vg}**`);
+        lines.push(``);
+        lines.push(`## Source Code`);
+        lines.push('```' + analysis.lang);
+        lines.push(analysis.code);
+        lines.push('```');
+        lines.push(``);
+        lines.push(`## McCabe Formulas`);
+        lines.push(`1. \`V(G) = E - N + 2\` = \`${m.E} - ${m.N} + 2\` = **${m.vg}**`);
+        lines.push(`2. \`V(G) = P + 1\` = \`${m.P} + 1\` = **${m.P + 1}**`);
+        lines.push(`3. \`V(G) = R\` = \`${m.bounded} bounded + 1 unbounded\` = **${m.R}**`);
+        lines.push(``);
+        lines.push(`## Independent Paths & Test Cases`);
+        lines.push(`| Test Case | Execution Path | Decisions | Sample Input | Expected Output |`);
+        lines.push(`| :--- | :--- | :--- | :--- | :--- |`);
+        for (const tc of analysis.testCases) {
+          const decs = tc.decisions.map(d => `#${d.nodeId} ${d.cond} (${d.branch})`).join('; ') || 'Direct';
+          const out = tc.expectedOutput.join(' / ').replace(/\|/g, '\\|');
+          lines.push(`| ${tc.id} | \`${tc.sequenceStr}\` | ${decs.replace(/\|/g, '\\|')} | \`${tc.sampleInput}\` | ${out} |`);
+        }
+        return lines.join('\n');
+      }
+
+      function exportTestCasesCSV() {
+        if (!state.analysis) return;
+        const csvCell = (val) => `"${String(val).replace(/"/g, '""')}"`;
+        const rows = [
+          ['Test Case', 'Execution Path', 'Branch Decisions', 'Sample Input', 'Expected Output'].map(csvCell).join(',')
+        ];
+        for (const tc of state.analysis.testCases) {
+          const decs = tc.decisions.map(d => `#${d.nodeId} ${d.cond} => ${d.branch}`).join(' | ') || 'Direct flow';
+          rows.push([
+            tc.id,
+            tc.sequenceStr,
+            decs,
+            tc.sampleInput,
+            tc.expectedOutput.join(' ; ')
+          ].map(csvCell).join(','));
+        }
+        // UTF-8 BOM ensures Bangla characters render properly in Excel
+        const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        triggerDownload(blob, 'codeflow-test-cases.csv');
+        showToast(t('toastExported', { fmt: 'CSV' }), 'success');
+      }
+
+      function exportFullPdfReport() {
+        if (!state.analysis || !state.cfgLayout || !state.flowLayout) {
+          showToast(t('toastEmpty'), 'error');
+          return;
+        }
+        const a = state.analysis;
+        const m = a.metrics;
+        const cfgSvgStr = renderDiagramSVG(null, state.cfgLayout, 'cfg', true);
+        const flowSvgStr = renderDiagramSVG(null, state.flowLayout, 'flowchart', true);
+        const printRoot = document.getElementById('print-report');
+
+        const tcRows = a.testCases.map(tc => `
+          <tr style="border-bottom: 1px solid #cbd5e1;">
+            <td style="padding:6px 8px; font-weight:700;">${escHtml(tc.id)}</td>
+            <td style="padding:6px 8px; font-family:monospace;">${escHtml(tc.sequenceStr)}</td>
+            <td style="padding:6px 8px; font-family:monospace;">${escHtml(tc.sampleInput)}</td>
+            <td style="padding:6px 8px; font-family:monospace;">${tc.expectedOutput.map(escHtml).join('<br/>')}</td>
+          </tr>
+        `).join('');
+
+        printRoot.innerHTML = `
+          <div style="border-bottom: 2px solid #4f46e5; padding-bottom: 10px; margin-bottom: 16px;">
+            <h1 style="font-size: 20px; font-weight: 700; color: #1e293b; margin: 0;">${escHtml(t('reportTitle'))}</h1>
+            <p style="font-size: 11px; color: #64748b; margin: 4px 0 0 0;">Language: ${escHtml(a.lang.toUpperCase())} • Nodes: ${m.N} • Edges: ${m.E} • V(G) = ${m.vg}</p>
+          </div>
+
+          <div class="print-section">
+            <h2 style="font-size: 14px; font-weight: 700; margin-bottom: 6px;">1. ${escHtml(t('sourceCode'))}</h2>
+            <pre style="background:#f8fafc; border:1px solid #cbd5e1; border-left:3px solid #4f46e5; padding:10px; font-family:monospace; font-size:11px; white-space:pre-wrap;">${escHtml(a.code)}</pre>
+          </div>
+
+          <div class="print-section">
+            <h2 style="font-size: 14px; font-weight: 700; margin-bottom: 6px;">2. ${escHtml(t('vgTitle'))} = ${m.vg}</h2>
+            <ul style="font-size: 12px; line-height: 1.7; padding-left: 18px; margin: 0;">
+              <li><strong>V(G) = E − N + 2</strong> = ${m.E} − ${m.N} + 2 = <strong>${m.vg}</strong></li>
+              <li><strong>V(G) = P + 1</strong> = ${m.P} + 1 = <strong>${m.P + 1}</strong></li>
+              <li><strong>V(G) = R</strong> = ${m.bounded} bounded + 1 unbounded = <strong>${m.R}</strong></li>
+            </ul>
+          </div>
+
+          <div class="print-section">
+            <h2 style="font-size: 14px; font-weight: 700; margin-bottom: 6px;">3. Control Flow Graph (CFG)</h2>
+            <div class="print-svg-wrap" style="border:1px solid #e2e8f0; padding:10px; border-radius:8px;">${cfgSvgStr}</div>
+          </div>
+
+          <div class="print-section print-page-break">
+            <h2 style="font-size: 14px; font-weight: 700; margin-bottom: 6px;">4. Standard Flowchart</h2>
+            <div class="print-svg-wrap" style="border:1px solid #e2e8f0; padding:10px; border-radius:8px;">${flowSvgStr}</div>
+          </div>
+
+          <div class="print-section">
+            <h2 style="font-size: 14px; font-weight: 700; margin-bottom: 8px;">5. Independent Paths &amp; Test Cases (${a.testCases.length})</h2>
+            <table style="width:100%; border-collapse:collapse; font-size:11px; border:1px solid #cbd5e1;">
+              <thead>
+                <tr style="background:#1e293b; color:#ffffff; text-align:left;">
+                  <th style="padding:6px 8px;">ID</th>
+                  <th style="padding:6px 8px;">Execution Path</th>
+                  <th style="padding:6px 8px;">Sample Input</th>
+                  <th style="padding:6px 8px;">Expected Output</th>
+                </tr>
+              </thead>
+              <tbody>${tcRows}</tbody>
+            </table>
+          </div>
+        `;
+
+        window.print();
+      }
+
+      /* =========================================================================
+       * 15. MAIN ANALYSIS PIPELINE & EVENT BINDINGS
+       * ========================================================================= */
+      function runAnalysis(silent = false) {
+        const codeInput = document.getElementById('code-input');
+        const code = codeInput.value;
+        if (!code.trim()) {
+          if (!silent) showToast(t('toastEmpty'), 'error');
+          return;
+        }
+
+        try {
+          const selectedLang = document.getElementById('lang-select').value;
+          const lang = selectedLang === 'auto' ? detectLanguage(code) : selectedLang;
+          document.getElementById('detected-lang-badge').textContent =
+            lang === 'cpp' ? 'C++' : lang === 'javascript' ? 'JavaScript' : lang.charAt(0).toUpperCase() + lang.slice(1);
+
+          const splitCompound = document.getElementById('toggle-compound').checked;
+          const cleanCode = stripComments(code, lang);
+          const ast = lang === 'python' ? parsePython(cleanCode) : parseCLike(cleanCode);
+          const cfg = buildCFG(ast, { splitCompound });
+          const metrics = computeComplexity(cfg);
+          const testCases = generateBasisPathsAndTests(cfg, metrics);
+          const flowGraph = buildFlowchartGraph(cfg);
+
+          state.analysis = { code, lang, ast, cfg, metrics, testCases, flowGraph };
+          state.cfgLayout = computeHierarchicalLayout(cfg, 'cfg');
+          state.flowLayout = computeHierarchicalLayout(flowGraph, 'flowchart');
+
+          renderDiagramSVG(document.getElementById('cfg-svg'), state.cfgLayout, 'cfg', false);
+          renderDiagramSVG(document.getElementById('flowchart-svg'), state.flowLayout, 'flowchart', false);
+          renderComplexityDashboard(state.analysis);
+          renderTestCases(state.analysis);
+
+          if (!silent) showToast(t('toastAnalyzed'), 'success');
+        } catch (err) {
+          console.error('Analysis error:', err);
+          showToast('Parse error: ' + err.message, 'error');
+        }
+      }
+
+      function updateLineNumbers() {
+        const ta = document.getElementById('code-input');
+        const ln = document.getElementById('line-numbers');
+        const count = Math.max(1, ta.value.split('\n').length);
+        let nums = '';
+        for (let k = 1; k <= count; k++) nums += k + '\n';
+        ln.textContent = nums;
+        ln.scrollTop = ta.scrollTop;
+      }
+
+      function applyLanguageUI() {
+        document.documentElement.lang = state.uiLang;
+        document.getElementById('lang-label').textContent = state.uiLang === 'bn' ? 'EN' : 'বাংলা';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          el.textContent = t(key);
+        });
+        if (state.analysis) {
+          renderComplexityDashboard(state.analysis);
+          renderTestCases(state.analysis);
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isAct = btn.getAttribute('data-tab') === tabName;
+          btn.classList.toggle('border-indigo-600', isAct);
+          btn.classList.toggle('text-indigo-600', isAct);
+          btn.classList.toggle('dark:text-indigo-400', isAct);
+          btn.classList.toggle('bg-white', isAct);
+          btn.classList.toggle('dark:bg-slate-900', isAct);
+          btn.classList.toggle('font-semibold', isAct);
+          btn.classList.toggle('border-transparent', !isAct);
+          btn.classList.toggle('text-slate-500', !isAct);
+          btn.classList.toggle('dark:text-slate-400', !isAct);
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+        });
+      }
+
+      function loadFile(file) {
+        if (!file) return;
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const extMap = { py: 'python', c: 'c', cpp: 'cpp', cc: 'cpp', h: 'c', hpp: 'cpp', java: 'java', js: 'javascript', ts: 'javascript' };
+        if (extMap[ext]) document.getElementById('lang-select').value = extMap[ext];
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          document.getElementById('code-input').value = ev.target.result || '';
+          updateLineNumbers();
+          showToast(t('toastFileLoaded', { name: file.name }), 'info');
+          runAnalysis(true);
+        };
+        reader.readAsText(file);
+      }
+
+      /* =========================================================================
+       * 16. INITIALIZATION ON DOM LOAD
+       * ========================================================================= */
+      window.addEventListener('DOMContentLoaded', () => {
+        const codeInput = document.getElementById('code-input');
+        const lineNumbers = document.getElementById('line-numbers');
+
+        // Synchronize line numbers & allow Tab indentation in textarea
+        codeInput.addEventListener('input', updateLineNumbers);
+        codeInput.addEventListener('scroll', () => { lineNumbers.scrollTop = codeInput.scrollTop; });
+        codeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            const start = codeInput.selectionStart;
+            const end = codeInput.selectionEnd;
+            codeInput.value = codeInput.value.substring(0, start) + '    ' + codeInput.value.substring(end);
+            codeInput.selectionStart = codeInput.selectionEnd = start + 4;
+            updateLineNumbers();
+          } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            runAnalysis(false);
+          }
+        });
+
+        // Analyze & Clear buttons
+        document.getElementById('btn-analyze').addEventListener('click', () => runAnalysis(false));
+        document.getElementById('btn-clear').addEventListener('click', () => {
+          codeInput.value = '';
+          updateLineNumbers();
+          codeInput.focus();
+        });
+        document.getElementById('toggle-compound').addEventListener('change', () => runAnalysis(true));
+        document.getElementById('lang-select').addEventListener('change', () => runAnalysis(true));
+
+        // Sample presets
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-preset');
+            const p = PRESETS[key];
+            if (!p) return;
+            codeInput.value = p.code;
+            document.getElementById('lang-select').value = p.lang;
+            updateLineNumbers();
+            runAnalysis(false);
+          });
+        });
+
+        // File upload & Drag-and-Drop
+        document.getElementById('file-upload').addEventListener('change', (e) => {
+          loadFile(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        const dropZone = document.getElementById('drop-zone');
+        const dropOverlay = document.getElementById('drop-overlay');
+        let dragCounter = 0;
+
+        dropZone.addEventListener('dragenter', (e) => {
+          e.preventDefault(); dragCounter++;
+          dropOverlay.classList.remove('hidden');
+        });
+        dropZone.addEventListener('dragover', (e) => e.preventDefault());
+        dropZone.addEventListener('dragleave', () => {
+          dragCounter--;
+          if (dragCounter <= 0) { dragCounter = 0; dropOverlay.classList.add('hidden'); }
+        });
+        dropZone.addEventListener('drop', (e) => {
+          e.preventDefault(); dragCounter = 0;
+          dropOverlay.classList.add('hidden');
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            loadFile(e.dataTransfer.files[0]);
+          }
+        });
+
+        // Tab Switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+
+        // Sync White-BG export checkboxes across tabs
+        const whiteCbs = document.querySelectorAll('.export-white-bg');
+        whiteCbs.forEach(cb => {
+          cb.addEventListener('change', () => {
+            whiteCbs.forEach(other => { other.checked = cb.checked; });
+          });
+        });
+
+        // Zoom buttons
+        document.querySelectorAll('[data-zoom]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [mode, action] = btn.getAttribute('data-zoom').split(':');
+            if (action === 'in') zoomDiagram(mode, 1.2);
+            else if (action === 'out') zoomDiagram(mode, 0.82);
+            else fitDiagram(mode);
+          });
+        });
+
+        // Diagram Export buttons (PNG, JPG, SVG)
+        document.querySelectorAll('[data-export]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const [mode, fmt] = btn.getAttribute('data-export').split(':');
+            exportDiagram(mode, fmt);
+          });
+        });
+
+        // Test Case & Full Report Exports
+        document.getElementById('btn-export-csv').addEventListener('click', exportTestCasesCSV);
+        document.getElementById('btn-export-md').addEventListener('click', () => {
+          if (!state.analysis) return;
+          const md = buildMarkdownReport(state.analysis);
+          triggerDownload(new Blob([md], { type: 'text/markdown;charset=utf-8' }), 'codeflow-report.md');
+          showToast(t('toastExported', { fmt: 'Markdown' }), 'success');
+        });
+        document.getElementById('btn-copy-md').addEventListener('click', () => {
+          if (!state.analysis) return;
+          copyToClipboard(buildMarkdownReport(state.analysis));
+        });
+        document.getElementById('btn-export-pdf').addEventListener('click', exportFullPdfReport);
+
+        // Language Toggle (BN / EN)
+        document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+          state.uiLang = state.uiLang === 'bn' ? 'en' : 'bn';
+          applyLanguageUI();
+        });
+
+        // Light / Dark Mode Toggle
+        document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+          document.documentElement.classList.toggle('dark');
+          if (state.cfgLayout) renderDiagramSVG(document.getElementById('cfg-svg'), state.cfgLayout, 'cfg', false);
+          if (state.flowLayout) renderDiagramSVG(document.getElementById('flowchart-svg'), state.flowLayout, 'flowchart', false);
+        });
+
+        // Initialize Pan & Zoom for both SVG canvases
+        initPanZoom('cfg-viewport', 'cfg');
+        initPanZoom('flowchart-viewport', 'flowchart');
+
+        // Load Default Preset (User's Nested If-Else Python Example)
+        codeInput.value = PRESETS.pythonNested.code;
+        document.getElementById('lang-select').value = 'python';
+        updateLineNumbers();
+        applyLanguageUI();
+        runAnalysis(true);
+      });
+    })();
+  </script>
+</body>
+</html>
