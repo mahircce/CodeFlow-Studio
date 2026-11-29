@@ -18,11 +18,11 @@
   </p>
 
   <p>
-    <a href="#-features">Features</a> •
-    <a href="#-how-to-use">How to Use</a> •
-    <a href="#-cyclomatic-complexity-formulas">Formulas</a> •
-    <a href="#-export-options">Exports</a> •
-    <a href="#-credits--disclaimer">Credits</a>
+    <a href="#features">Features</a> •
+    <a href="#how-to-use">How to Use</a> •
+    <a href="#cyclomatic-complexity-formulas">Formulas</a> •
+    <a href="#export-options">Exports</a> •
+    <a href="#credits--disclaimer">Credits</a>
   </p>
 </div>
 
