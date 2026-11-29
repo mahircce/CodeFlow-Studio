@@ -9,11 +9,17 @@
   <meta name="description" content="Analyze C, C++, Python, Java &amp; JavaScript code to automatically generate Control Flow Graphs (CFG), Flowcharts, Cyclomatic Complexity, and Test Cases." />
   <meta name="author" content="T H Mahir" />
   <meta name="theme-color" content="#4f46e5" />
+  <!-- PWA Manifest & Mobile App Meta Tags -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CodeFlow Studio" />
 
   <!-- Instant Browser Tab Favicon (Inline SVG Data-URI) + Apple Touch Icon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M28.2 21.5L21 41.5M35.8 21.5L43 41.5M25.5 46h13' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='16' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='46' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='45' cy='46' r='6.5' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M28.2 21.5L21 41.5M35.8 21.5L43 41.5M25.5 46h13' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='16' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='19' cy='46' r='6.5' fill='%23ffffff'/%3E%3Ccircle cx='45' cy='46' r='6.5' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="favicon.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
 
   <!-- Open Graph Social Share Banner Metadata (Facebook, Messenger, WhatsApp, LinkedIn) -->
   <meta property="og:type" content="website" />
@@ -1765,6 +1771,14 @@
         </a>
 
         <div class="header-actions">
+          <button id="btn-install-app" type="button" class="btn btn-soft-success" style="display:none;" title="Install as Mobile App">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Install App</span>
+          </button>
           <button id="btn-export-pdf" type="button" class="btn">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -5005,6 +5019,50 @@ public class RangeChecker {
           updateLineNumbers();
           applyLanguageUI();
           analyzeCode(true);
+          // --- PWA Service Worker & Install App Logic ---
+          if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            navigator.serviceWorker.register('./sw.js').catch(function (err) {
+              console.warn('Service Worker skipped:', err);
+            });
+          }
+
+          const installBtn = document.getElementById('btn-install-app');
+          const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+          let deferredPrompt = null;
+
+          if (installBtn && !isStandalone) {
+            if (isIOS) {
+              installBtn.style.display = 'inline-flex';
+            }
+
+            window.addEventListener('beforeinstallprompt', function (e) {
+              e.preventDefault();
+              deferredPrompt = e;
+              installBtn.style.display = 'inline-flex';
+            });
+
+            installBtn.addEventListener('click', function () {
+              if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function (choice) {
+                  if (choice.outcome === 'accepted') {
+                    installBtn.style.display = 'none';
+                    showToast('অ্যাপটি ফোনে ইনস্টল হচ্ছে...', 'success');
+                  }
+                  deferredPrompt = null;
+                });
+              } else if (isIOS) {
+                showToast('iPhone-এ ইনস্টল করতে Safari-র Share বাটনে ট্যাপ করে "Add to Home Screen" দিন।', 'info');
+              }
+            });
+
+            window.addEventListener('appinstalled', function () {
+              installBtn.style.display = 'none';
+              deferredPrompt = null;
+              showToast('CodeFlow Studio অ্যাপ হিসেবে ইনস্টল হয়েছে!', 'success');
+            });
+          }
         } catch (err) {
           console.error('[CodeFlow Studio] Initialization error:', err);
           showErrorBanner('Initialization error: ' + (err && err.message ? err.message : String(err)));
