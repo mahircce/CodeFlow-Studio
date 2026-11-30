@@ -1772,6 +1772,37 @@
         height: auto !important;
         max-height: 195mm !important;
       }
+
+      .print-watermark {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-32deg);
+        opacity: 0.07;
+        pointer-events: none;
+        z-index: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        text-align: center;
+      }
+      .print-watermark-text {
+        font-size: 36px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #4f46e5;
+        white-space: nowrap;
+      }
+      .print-watermark-sub {
+        font-size: 16px;
+        font-family: monospace;
+        color: #334155;
+      }
+      .print-block {
+        position: relative;
+        z-index: 1;
+      }
     }
   </style>
 </head>
@@ -4235,9 +4266,42 @@ public class RangeChecker {
         }
 
         if (standalone) {
-          const bgRect = '<rect x="0" y="0" width="' + layout.width + '" height="' + layout.height + '" fill="' + bgFill + '" />';
-          return '<svg xmlns="http://www.w3.org/2000/svg" width="' + layout.width + '" height="' + layout.height + '" viewBox="0 0 ' + layout.width + ' ' + layout.height + '">' +
-            defs + bgRect + '<g>' + edgesSvg + labelsSvg + nodesSvg + '</g></svg>';
+          const wmHeight = 36;
+          const totalH = layout.height + wmHeight;
+          const wmGradId = prefix + '-wm-grad';
+          const wmLineCol = isDark ? '#1e293b' : '#e2e8f0';
+          const wmTextMain = isDark ? '#cbd5e1' : '#334155';
+          const wmTextMuted = isDark ? '#94a3b8' : '#64748b';
+          const wmY = layout.height + 8;
+
+          const wmGradDef =
+            '<linearGradient id="' + wmGradId + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#4f46e5"/>' +
+              '<stop offset="100%" stop-color="#7c3aed"/>' +
+            '</linearGradient>';
+
+          const wmGroup =
+            '<g opacity="0.82">' +
+              '<line x1="16" y1="' + layout.height + '" x2="' + (layout.width - 16) + '" y2="' + layout.height + '" stroke="' + wmLineCol + '" stroke-width="1" />' +
+              '<g transform="translate(16,' + wmY + ') scale(0.15625)">' +
+                '<rect width="128" height="128" rx="28" fill="url(#' + wmGradId + ')"/>' +
+                '<path d="M64 34 L64 46" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>' +
+                '<path d="M64 58 L38 76 L64 98" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<path d="M64 58 L90 76 L64 98" fill="none" stroke="#c4b5fd" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+                '<circle cx="64" cy="26" r="9" fill="#ffffff"/>' +
+                '<circle cx="64" cy="54" r="9" fill="#ffffff"/>' +
+                '<circle cx="38" cy="76" r="8.5" fill="#ffffff"/>' +
+                '<circle cx="90" cy="76" r="8.5" fill="#e0e7ff"/>' +
+                '<circle cx="64" cy="100" r="9" fill="#34d399" stroke="#ffffff" stroke-width="3"/>' +
+              '</g>' +
+              '<text x="42" y="' + (wmY + 14) + '" font-size="11.5" font-weight="700" font-family="system-ui, -apple-system, sans-serif" fill="' + wmTextMain + '">CodeFlow Studio</text>' +
+              '<text x="' + (layout.width - 16) + '" y="' + (wmY + 14) + '" text-anchor="end" font-size="10.5" font-weight="500" font-family="ui-monospace, Consolas, monospace" fill="' + wmTextMuted + '">codeflow-studio.thmahir.me</text>' +
+            '</g>';
+
+          const fullDefs = defs.replace('</defs>', wmGradDef + '</defs>');
+          const bgRect = '<rect x="0" y="0" width="' + layout.width + '" height="' + totalH + '" fill="' + bgFill + '" />';
+          return '<svg xmlns="http://www.w3.org/2000/svg" width="' + layout.width + '" height="' + totalH + '" viewBox="0 0 ' + layout.width + ' ' + totalH + '">' +
+            fullDefs + bgRect + '<g>' + edgesSvg + labelsSvg + nodesSvg + '</g>' + wmGroup + '</svg>';
         }
 
         return defs + '<g id="' + mode + '-pan-group">' + edgesSvg + labelsSvg + nodesSvg + '</g>';
@@ -4732,6 +4796,11 @@ public class RangeChecker {
         }).join('');
 
         document.getElementById('print-report').innerHTML =
+          '<div class="print-watermark" aria-hidden="true">' +
+            '<img src="./logo.svg" alt="" width="110" height="110" />' +
+            '<div class="print-watermark-text">CodeFlow Studio</div>' +
+            '<div class="print-watermark-sub">codeflow-studio.thmahir.me</div>' +
+          '</div>' +
           '<div style="border-bottom:2px solid #4f46e5;padding-bottom:8px;margin-bottom:14px;">' +
             '<h1 style="font-size:19px;margin:0;color:#0f172a;">' + escHtml(t('reportTitle')) + '</h1>' +
             '<p style="font-size:11px;color:#64748b;margin:4px 0 0;">Language: ' + escHtml(a.lang.toUpperCase()) + ' • N=' + m.N + ' • E=' + m.E + ' • P=' + m.P + ' • R=' + m.R + ' • V(G)=' + m.vg + '</p>' +
