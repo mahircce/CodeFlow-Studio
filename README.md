@@ -64,7 +64,7 @@
 | :---: | :---: |
 | <img src="screenshots/desktop-cfg.png" alt="Desktop CFG View" width="100%" /> | <img src="screenshots/desktop-flowchart.png" alt="Desktop Flowchart View" width="100%" /> |
 
-| Cyclomatic Complexity & Test Cases |
+| Cyclomatic Complexity |
 | :---: |
 | <img src="screenshots/desktop-complexity.png" alt="Desktop Complexity Dashboard" width="85%" /> |
 
