@@ -20,6 +20,7 @@
 
   <p>
     <a href="#features">Features</a> •
+    <a href="#screenshots">Screenshots</a> •
     <a href="#install-as-a-mobile--desktop-app-pwa">Install App (PWA)</a> •
     <a href="#how-to-use">How to Use</a> •
     <a href="#cyclomatic-complexity-formulas">Formulas</a> •
@@ -53,6 +54,26 @@
 * **Automated Test Cases & Visual Path Highlighting:** Generates the Basis Set of Independent Paths with suggested sample inputs and execution traces. Click any test case to **highlight its exact execution path** directly on the CFG and Flowchart.
 * **Bilingual, Responsive & Theme Ready:** Instant toggle between **English / বাংলা** and **Light / Dark** mode with a mobile-friendly responsive layout.
 * **100% Private & Offline-First:** All parsing, graph layout, and file exports run locally in your browser—your code never leaves your device.
+
+---
+
+## Screenshots
+
+### Desktop View
+| Control Flow Graph (CFG) | Flowchart & Dark Mode |
+| :---: | :---: |
+| <img src="screenshots/desktop-cfg.png" alt="Desktop CFG View" width="100%" /> | <img src="screenshots/desktop-flowchart.png" alt="Desktop Flowchart View" width="100%" /> |
+
+| Cyclomatic Complexity & Test Cases |
+| :---: |
+| <img src="screenshots/desktop-complexity.png" alt="Desktop Complexity Dashboard" width="85%" /> |
+
+### Mobile View (PWA)
+<div align="center">
+  <img src="screenshots/mobile-home.png" alt="Mobile Editor View" width="240" />
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="screenshots/mobile-cfg.png" alt="Mobile CFG View" width="240" />
+</div>
 
 ---
 
