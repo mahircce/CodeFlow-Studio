@@ -1,5 +1,5 @@
 {
-  "name": "CodeFlow Studio — CFG & Complexity Analyzer",
+  "name": "CodeFlow Studio",
   "short_name": "CodeFlow",
   "description": "Offline CFG, Flowchart, Cyclomatic Complexity & Test Case Analyzer",
   "start_url": "./",
